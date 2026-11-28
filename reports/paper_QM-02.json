@@ -1,0 +1,123 @@
+{
+  "method": "QM-02",
+  "window_start": "2026-10-28",
+  "window_end": "2026-11-27",
+  "n_days": 22,
+  "initial_equity_usd": 100000.0,
+  "final_equity_usd": 100000.0,
+  "return_pct": 0.0,
+  "n_trades": 0,
+  "trades": [],
+  "daily_report": [
+    {
+      "date": "2026-10-28",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-10-29",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-10-30",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-02",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-03",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-04",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-05",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-06",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-09",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-10",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-11",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-12",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-13",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-16",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-17",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-18",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-19",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-20",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-23",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-24",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-25",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-27",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    }
+  ]
+}
