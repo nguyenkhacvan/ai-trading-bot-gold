@@ -1,0 +1,15 @@
+{
+  "method": "QM-05",
+  "market": "USOIL-UKOIL",
+  "window_start": "2026-10-28",
+  "window_end": "2026-11-27",
+  "n_days": 22,
+  "initial_equity_usd": 100000.0,
+  "final_equity_usd": 100000.0,
+  "return_pct": 0.0,
+  "n_trades": 0,
+  "trades": [],
+  "beta": 1.02,
+  "adf_p": 0.0609,
+  "half_life_days": 9.5
+}

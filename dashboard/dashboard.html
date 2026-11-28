@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Dashboard paper-trading — AI Trading Bot v3</title>
+<style>body{font-family:system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#222}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:14px}
+th{background:#f0f0f0}h1{font-size:22px}h2{border-bottom:2px solid #444;padding-bottom:4px}
+.warn{background:#fff3cd;border:1px solid #e0a800;padding:12px;border-radius:6px}
+footer{color:#666;font-size:13px;margin-top:24px}</style></head>
+<body>
+<h1>Dashboard paper-trading — AI Trading Bot (v3)</h1>
+<p>Cập nhật: 28/11/2026 23:47 (giờ địa phương) · Vốn demo: 100.000 USD · Phí 1x · Dữ liệu tới 27–28/11/2026</p>
+<h2>1. Tổng quan 30 ngày gần nhất</h2>
+<table><tr><th>Phương pháp × Thị trường</th><th>Trạng thái</th>
+<th>Vốn hiện tại (USD)</th><th>Return 30 ngày</th><th>Drawdown</th>
+<th>Số lệnh</th><th>Lệnh gần nhất</th></tr>
+<tr><td>QM-01@BTCUSD</td><td>Có lệnh trong kỳ</td><td>99,622</td><td>-0.38%</td><td>-0.56%</td><td>1</td><td>2026-10-30 → 2026-11-12: -378 USD (stop_loss)</td></tr>
+<tr><td>QM-01@USOIL</td><td>Có lệnh trong kỳ</td><td>99,275</td><td>-0.72%</td><td>-0.79%</td><td>3</td><td>2026-11-09 → 2026-11-20: -146 USD (signal)</td></tr>
+<tr><td>QM-01@XAUUSD</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-02-basket@BASKET</td><td>Có lệnh trong kỳ</td><td>80,501</td><td>-19.50%</td><td>-20.16%</td><td>5</td><td>2026-11-25 → 2026-11-27: 604 USD (window_end)</td></tr>
+<tr><td>QM-02@BTCUSD</td><td>Có lệnh trong kỳ</td><td>98,500</td><td>-1.50%</td><td>-1.68%</td><td>6</td><td>2026-11-21 → 2026-11-28: 14 USD (window_end)</td></tr>
+<tr><td>QM-02@USOIL</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-02@XAUUSD</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-03@BTCUSD</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-03@USOIL</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-03@XAUUSD</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-04@USOIL</td><td>Có lệnh trong kỳ</td><td>99,978</td><td>-0.02%</td><td>-0.05%</td><td>1</td><td>2026-11-05 → 2026-11-10: -22 USD (signal)</td></tr>
+<tr><td>QM-05@USOIL-UKOIL</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-06-RP-L1-QM-01-noML@BASKET</td><td>Có lệnh trong kỳ</td><td>85,490</td><td>-14.51%</td><td>-14.71%</td><td>8</td><td>2026-11-11 → 2026-11-20: -1,197 USD (signal)</td></tr>
+<tr><td>QM-06-RP-only@BASKET</td><td>Có lệnh trong kỳ</td><td>87,221</td><td>-12.78%</td><td>-13.40%</td><td>9</td><td>2026-11-20 → 2026-11-27: -345 USD (window_end)</td></tr>
+<tr><td>QM-06@BTCUSD</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+<tr><td>QM-06@USOIL</td><td>Có lệnh trong kỳ</td><td>99,669</td><td>-0.33%</td><td>-0.34%</td><td>2</td><td>2026-11-10 → 2026-11-20: -55 USD (signal)</td></tr>
+<tr><td>QM-06@XAUUSD</td><td>Đứng ngoài (tiền mặt)</td><td>100,000</td><td>+0.00%</td><td>0.00%</td><td>0</td><td>—</td></tr>
+</table>
+<h2>2. Tín hiệu hiện tại</h2>
+<h3>XAUUSD (tới 2026-11-27, đóng cửa 3639.6)</h3>
+<ul>
+<li>QM-01: EMA20 3807.37 vs EMA100 4142.37 → xu hướng giảm / đứng ngoài</li>
+<li>QM-02: momentum 126 phiên -0.099</li>
+<li>QM-03: Donchian H55 4424.9 / L20 3515.4 (vào khi Close &gt; H55)</li>
+<li>QM-04: RSI(2) 70.7 (vào khi &lt; 10 và Close &gt; SMA100 4184.38)</li>
+<li>QM-06 ML: P(lãi) 0.778 (ngưỡng 0,55)</li>
+</ul><h3>USOIL (tới 2026-11-27, đóng cửa 83.08)</h3>
+<ul>
+<li>QM-01: EMA20 87.11 vs EMA100 89.5 → xu hướng giảm / đứng ngoài</li>
+<li>QM-02: momentum 126 phiên -0.108</li>
+<li>QM-03: Donchian H55 105.83 / L20 80.17 (vào khi Close &gt; H55)</li>
+<li>QM-04: RSI(2) 54.1 (vào khi &lt; 10 và Close &gt; SMA100 89.17)</li>
+<li>QM-06 ML: P(lãi) 0.399 (ngưỡng 0,55)</li>
+</ul><h3>BTCUSD (tới 2026-11-28, đóng cửa 59376.69)</h3>
+<ul>
+<li>QM-01: EMA20 64320.58 vs EMA100 73073.65 → xu hướng giảm / đứng ngoài</li>
+<li>QM-02: momentum 126 phiên 0.292</li>
+<li>QM-03: Donchian H55 86480.3 / L20 58798.98 (vào khi Close &gt; H55)</li>
+<li>QM-04: RSI(2) 13.0 (vào khi &lt; 10 và Close &gt; SMA100 77248.75)</li>
+<li>QM-06 ML: P(lãi) 0.539 (ngưỡng 0,55)</li>
+</ul><h3>Cặp WTI/Brent (QM-05)</h3><p>z-score spread: <b>-1.39</b> (vào khi |z| &gt; 2; beta 1.02); dữ liệu tới 2026-11-27.</p>
+<h2>3. Nhật ký lệnh 30 ngày</h2>
+<h3>QM-01@BTCUSD</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-10-30</td><td>2026-11-12</td><td></td><td>77775.11</td><td>72519.08</td><td>-378</td><td>stop_loss</td><td>13</td></tr></table><h3>QM-01@USOIL</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-10-29</td><td>2026-11-04</td><td></td><td>101.96</td><td>91.07</td><td>-299</td><td>stop_loss</td><td>4</td></tr><tr><td>2026-11-04</td><td>2026-11-09</td><td></td><td>96.81</td><td>85.37</td><td>-279</td><td>stop_loss</td><td>3</td></tr><tr><td>2026-11-09</td><td>2026-11-20</td><td></td><td>90.83</td><td>83.68</td><td>-146</td><td>signal</td><td>9</td></tr></table><h3>QM-02-basket@BASKET</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-11-02</td><td>2026-11-03</td><td>USOIL</td><td>102.39</td><td>96.3</td><td>-6,138</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-04</td><td>2026-11-05</td><td>USOIL</td><td>96.81</td><td>88.05</td><td>-8,668</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-06</td><td>2026-11-10</td><td>USOIL</td><td>91.2</td><td>86.43</td><td>-2,311</td><td>kill_switch</td><td>4</td></tr><tr><td>2026-11-11</td><td>2026-11-24</td><td>USOIL</td><td>86.43</td><td>80.36</td><td>-2,987</td><td>kill_switch</td><td>13</td></tr><tr><td>2026-11-25</td><td>2026-11-27</td><td>USOIL</td><td>81.68</td><td>83.08</td><td>604</td><td>window_end</td><td>2</td></tr></table><h3>QM-02@BTCUSD</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-10-30</td><td>2026-11-12</td><td></td><td>77775.11</td><td>72519.08</td><td>-378</td><td>stop_loss</td><td>13</td></tr><tr><td>2026-11-12</td><td>2026-11-13</td><td></td><td>73964.47</td><td>68437.29</td><td>-340</td><td>stop_loss</td><td>1</td></tr><tr><td>2026-11-13</td><td>2026-11-14</td><td></td><td>71342.97</td><td>65669.31</td><td>-291</td><td>stop_loss</td><td>1</td></tr><tr><td>2026-11-14</td><td>2026-11-15</td><td></td><td>68249.27</td><td>62306.69</td><td>-243</td><td>stop_loss</td><td>1</td></tr><tr><td>2026-11-15</td><td>2026-11-21</td><td></td><td>64128.05</td><td>57708.49</td><td>-262</td><td>stop_loss</td><td>6</td></tr><tr><td>2026-11-21</td><td>2026-11-28</td><td></td><td>58798.98</td><td>59376.69</td><td>14</td><td>window_end</td><td>7</td></tr></table><h3>QM-04@USOIL</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-11-05</td><td>2026-11-10</td><td></td><td>88.05</td><td>86.43</td><td>-22</td><td>signal</td><td>3</td></tr></table><h3>QM-06-RP-L1-QM-01-noML@BASKET</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-11-02</td><td>2026-11-03</td><td>USOIL</td><td>102.39</td><td>96.3</td><td>-3,390</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-02</td><td>2026-11-03</td><td>BTCUSD</td><td>78248.45</td><td>76677.3</td><td>-984</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-04</td><td>2026-11-05</td><td>USOIL</td><td>96.81</td><td>88.05</td><td>-4,875</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-04</td><td>2026-11-05</td><td>BTCUSD</td><td>77345.05</td><td>80405.29</td><td>1,596</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-06</td><td>2026-11-10</td><td>USOIL</td><td>91.2</td><td>86.43</td><td>-2,761</td><td>kill_switch</td><td>4</td></tr><tr><td>2026-11-06</td><td>2026-11-10</td><td>BTCUSD</td><td>75942.12</td><td>75223.15</td><td>-470</td><td>kill_switch</td><td>4</td></tr><tr><td>2026-11-11</td><td>2026-11-17</td><td>BTCUSD</td><td>73720.12</td><td>64855.84</td><td>-2,431</td><td>signal</td><td>6</td></tr><tr><td>2026-11-11</td><td>2026-11-20</td><td>USOIL</td><td>85.87</td><td>83.68</td><td>-1,197</td><td>signal</td><td>9</td></tr></table><h3>QM-06-RP-only@BASKET</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-11-02</td><td>2026-11-17</td><td>XAUUSD</td><td>3890.0</td><td>3859.5</td><td>-459</td><td>kill_switch</td><td>15</td></tr><tr><td>2026-11-02</td><td>2026-11-17</td><td>USOIL</td><td>102.39</td><td>85.16</td><td>-4,877</td><td>kill_switch</td><td>15</td></tr><tr><td>2026-11-02</td><td>2026-11-17</td><td>BTCUSD</td><td>78248.45</td><td>64855.84</td><td>-3,925</td><td>kill_switch</td><td>15</td></tr><tr><td>2026-11-18</td><td>2026-11-19</td><td>XAUUSD</td><td>3855.2</td><td>3730.3</td><td>-1,457</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-18</td><td>2026-11-19</td><td>USOIL</td><td>85.75</td><td>82.82</td><td>-942</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-18</td><td>2026-11-19</td><td>BTCUSD</td><td>64893.95</td><td>62987.27</td><td>-651</td><td>kill_switch</td><td>1</td></tr><tr><td>2026-11-20</td><td>2026-11-27</td><td>XAUUSD</td><td>3633.8</td><td>3639.6</td><td>-7</td><td>window_end</td><td>7</td></tr><tr><td>2026-11-20</td><td>2026-11-27</td><td>USOIL</td><td>83.68</td><td>83.08</td><td>-115</td><td>window_end</td><td>7</td></tr><tr><td>2026-11-20</td><td>2026-11-27</td><td>BTCUSD</td><td>61901.82</td><td>59866.37</td><td>-345</td><td>window_end</td><td>7</td></tr></table><h3>QM-06@USOIL</h3><table><tr><th>Vào</th><th>Ra</th><th>Mã</th><th>Giá vào</th><th>Giá ra</th><th>P/L ròng (USD)</th><th>Lý do ra</th><th>Giữ (ngày)</th></tr><tr><td>2026-11-03</td><td>2026-11-10</td><td></td><td>96.3</td><td>84.99</td><td>-276</td><td>stop_loss</td><td>5</td></tr><tr><td>2026-11-10</td><td>2026-11-20</td><td></td><td>86.43</td><td>83.68</td><td>-55</td><td>signal</td><td>8</td></tr></table>
+<h2>4. Cảnh báo</h2>
+<div class="warn"><ul><li>QM-02-basket@BASKET: drawdown -20.2% trong 30 ngày (vượt ngưỡng -10%).</li><li>QM-06-RP-only@BASKET: drawdown -13.4% trong 30 ngày (vượt ngưỡng -10%).</li><li>QM-06-RP-L1-QM-01-noML@BASKET: drawdown -14.7% trong 30 ngày (vượt ngưỡng -10%).</li><li>Out-of-sample 2026: hầu hết phương pháp đơn tài sản âm hoặc gần 0 (xem REPORT.md v3 §6) — hệ thống là công cụ quản trị rủi ro, không phải máy sinh lợi nhuận.</li><li>Cửa sổ paper 28/10–27/11/2026 là đợt giảm đồng loạt (vàng -10,2%, dầu -19,2%, BTC -26,3%): danh mục rổ QM-02 mất -19,5% vì momentum crash sau kỳ chốt cuối tháng — đúng điểm yếu TCU đã cảnh báo.</li></ul></div>
+<footer>Chỉ paper-trading (mô phỏng). Không phải lời khuyên đầu tư; kết quả
+quá khứ không đảm bảo tương lai. Báo cáo đầy đủ: REPORT.md (bản v3) trong
+cùng repo. Dashboard sinh bởi scripts/make_dashboard.py — chạy lại sau mỗi
+lần chạy scripts/run_paper.py.</footer>
+</body></html>

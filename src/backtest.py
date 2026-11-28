@@ -1,5 +1,4 @@
 """Engine backtest trung thực cho 1 tài sản (long-only) trên nến ngày.
-
 Nguyên tắc chống look-ahead (theo TCU):
 - Tín hiệu tính trên nến ĐÃ ĐÓNG phiên t chỉ được khớp ở giá MỞ CỬA phiên
   t+1. Engine không bao giờ dùng Close[t] để vào/thoát trong phiên t.
@@ -10,12 +9,14 @@ Nguyên tắc chống look-ahead (theo TCU):
 """
 
 from dataclasses import dataclass, field
+import math
 
 import numpy as np
 import pandas as pd
 
 from . import config
 from .risk_manager import KillSwitch, lots_from_risk
+from .swap import swap_per_night
 
 
 @dataclass
@@ -101,7 +102,9 @@ def run_backtest(sig: pd.DataFrame, method: str, fee_label: str,
                  fee_bps: float, initial_equity: float = config.INITIAL_EQUITY,
                  contract_size: float = 100.0, min_lot: float = 0.01,
                  slippage_bps: float = config.SLIPPAGE_BPS,
-                 slippage_usd: float | None = None) -> BacktestResult:
+                 slippage_usd: float | None = None,
+                 swap_scenario: str | None = None,
+                 market_key: str = "XAUUSD") -> BacktestResult:
     """Chạy backtest trên DataFrame tín hiệu đã chuẩn bị.
 
     Yêu cầu các cột: Open/High/Low/Close, enter, exit, sl_dist, vol_factor,
@@ -111,6 +114,9 @@ def run_backtest(sig: pd.DataFrame, method: str, fee_label: str,
     Nếu truyền `slippage_usd` (USD/oz mỗi chiều) thì dùng giá trị tuyệt đối
     đó thay cho slippage_bps — dùng cho phân tích độ nhạy trượt giá
     0 / 5 / 10 USD/oz.
+    Swap: nếu truyền swap_scenario ("low"/"mid"/"high", xem src/swap.py)
+    thì mỗi đêm giữ vị thế qua ngày sẽ trừ/cộng swap vào tiền mặt (x3 vào
+    ngày quy định của thị trường). Swap tính THÊM vào phí bp của TCU.
     """
     df = sig.dropna(subset=["enter", "exit", "sl_dist", "vol_factor"]).copy()
     df = df[df["sl_dist"] > 0]
@@ -200,15 +206,16 @@ def run_backtest(sig: pd.DataFrame, method: str, fee_label: str,
                 lots = lots_from_risk(equity, risk_pct, entry, sl_price,
                                       contract_size, min_lot)
                 # Vol targeting: nhân hệ số vol (<= 1)
+                decimals = max(2, -int(math.floor(math.log10(min_lot)))) if min_lot < 1 else 0
                 lots = np.floor(lots * float(prev["vol_factor"]) / min_lot) * min_lot
-                lots = round(float(lots), 2)
+                lots = round(float(lots), decimals)
                 notional = lots * contract_size * entry
                 # Cáp phơi nhiễm tối đa 100% vốn
                 max_notional = equity * config.MAX_EXPOSURE_PCT
                 if notional > max_notional:
                     lots = np.floor(max_notional / (contract_size * entry)
                                     / min_lot) * min_lot
-                    lots = round(float(lots), 2)
+                    lots = round(float(lots), decimals)
                     notional = lots * contract_size * entry
                 if lots >= min_lot:
                     units = lots * contract_size
@@ -224,6 +231,13 @@ def run_backtest(sig: pd.DataFrame, method: str, fee_label: str,
         # --- chốt vốn cuối phiên theo giá đóng ---
         mtm = position["units"] * row["Close"] if position else 0.0
         equity = cash + mtm
+        # --- swap qua đêm (nếu bật kịch bản): trừ/cộng vào tiền mặt ---
+        if swap_scenario is not None and position is not None:
+            sw = swap_per_night(market_key, swap_scenario, +1,
+                                position["lots"],
+                                position["units"] * row["Close"], date)
+            cash += sw
+            equity = cash + mtm
         peak = max(peak, equity)
         curve.append(equity)
 

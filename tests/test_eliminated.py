@@ -1,9 +1,14 @@
-"""Test lớp chặn phương pháp đã bị loại (QM-04, QM-05).
+"""Test trạng thái giữ/loại theo thị trường/cặp — ngữ nghĩa v3.
 
-QM-04/QM-05 không được xuất hiện trong hệ thống chạy chính: không có
-trong config.ACTIVE_METHODS, không có trong strategies.STRATEGIES, và
-get_strategy() phải từ chối kèm lý do loại. Code của chúng vẫn còn trong
-src/eliminated/ để kiểm chứng.
+v2 loại QM-04/QM-05 TRÊN VÀNG. v3 khôi phục và đối chiếu lại theo từng
+thị trường / từng cặp (xem REPORT v3 §2, config.METHOD_MARKET_STATUS):
+- QM-04: ĐẠT trên USOIL, BỊ LOẠI trên XAUUSD và BTCUSD (kỳ vọng ròng âm
+  ở phí 15 bp).
+- QM-05: ĐẠT CÓ ĐIỀU KIỆN trên cặp USOIL-UKOIL, BỊ LOẠI trên XAU-XAG
+  và BTC-ETH.
+- get_strategy("QM-04", market) chặn đúng theo thị trường; get_strategy
+  ("QM-05") luôn chuyển hướng sang src.pairs (giao dịch cặp, không phải
+  chiến lược đơn tài sản) kèm trạng thái từng cặp.
 """
 
 import numpy as np
@@ -15,10 +20,16 @@ from src.eliminated.pairs_qm05 import estimate_beta, prepare_pairs
 from src.eliminated.qm04_rsi2 import qm04_rsi2
 
 
-def test_active_methods_are_exactly_four():
+def test_active_methods_single_asset_default_are_four():
+    """Danh sách mặc định của runner đơn tài sản vẫn là 4 phương pháp v2."""
     assert config.ACTIVE_METHODS == ["QM-01", "QM-02", "QM-03", "QM-06"]
-    assert set(strategies.STRATEGIES) == set(config.ACTIVE_METHODS)
-    assert "QM-04" not in strategies.STRATEGIES
+
+
+def test_strategies_registry_includes_restored_qm04_not_qm05():
+    """v3: QM-04 đã khôi phục trong registry (đạt trên dầu); QM-05 là cặp,
+    không nằm trong registry đơn tài sản."""
+    assert "QM-04" in strategies.STRATEGIES
+    assert strategies.STRATEGIES["QM-04"] is strategies.qm04_rsi2
     assert "QM-05" not in strategies.STRATEGIES
 
 
@@ -27,17 +38,38 @@ def test_get_strategy_returns_active_methods():
     assert strategies.get_strategy("QM-02") is strategies.qm02_tsmom
     assert strategies.get_strategy("QM-03") is strategies.qm03_donchian
     assert strategies.get_strategy("QM-06") is strategies.qm06_risk_parity_ml
-    assert set(strategies.active_strategies()) == set(config.ACTIVE_METHODS)
 
 
-def test_get_strategy_refuses_qm04_with_reason():
-    with pytest.raises(ValueError, match="QM-04.*bị loại"):
-        strategies.get_strategy("QM-04")
+def test_get_strategy_qm04_active_on_oil_only():
+    """QM-04 chỉ được phép trên thị trường ĐẠT (USOIL)."""
+    assert config.METHOD_MARKET_STATUS["QM-04"] == {
+        "XAUUSD": "eliminated", "USOIL": "active", "BTCUSD": "eliminated"}
+    assert strategies.get_strategy("QM-04", "USOIL") is strategies.qm04_rsi2
 
 
-def test_get_strategy_refuses_qm05_with_reason():
-    with pytest.raises(ValueError, match="QM-05.*bị loại"):
+def test_get_strategy_qm04_refuses_gold_with_reason():
+    with pytest.raises(ValueError, match="QM-04.*bị loại trên XAUUSD"):
+        strategies.get_strategy("QM-04", "XAUUSD")
+    with pytest.raises(ValueError, match="QM-04.*bị loại trên XAUUSD"):
+        strategies.get_strategy("QM-04")  # mặc định market=XAUUSD
+
+
+def test_get_strategy_qm04_refuses_btc_with_reason():
+    with pytest.raises(ValueError, match="QM-04.*bị loại trên BTCUSD"):
+        strategies.get_strategy("QM-04", "BTCUSD")
+
+
+def test_get_strategy_qm05_redirects_to_pairs_with_per_pair_status():
+    """QM-05 không phải chiến lược đơn tài sản: luôn raise kèm trạng thái
+    từng cặp (USOIL-UKOIL active, hai cặp còn lại eliminated)."""
+    assert config.METHOD_MARKET_STATUS["QM-05"] == {
+        "XAU-XAG": "eliminated", "USOIL-UKOIL": "active",
+        "BTC-ETH": "eliminated"}
+    with pytest.raises(ValueError, match="QM-05.*src.pairs"):
         strategies.get_strategy("QM-05")
+    with pytest.raises(ValueError) as exc:
+        strategies.get_strategy("QM-05")
+    assert "USOIL-UKOIL" in str(exc.value) and "active" in str(exc.value)
 
 
 def test_get_strategy_refuses_unknown_method():

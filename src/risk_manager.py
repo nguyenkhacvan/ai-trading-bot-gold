@@ -23,6 +23,8 @@ def lots_from_risk(equity: float, risk_pct: float, entry: float, stop: float,
     """Tính số lot theo rủi ro, làm tròn xuống 0,01 lot.
 
     Trả về 0.0 nếu lot thô < min_lot (bỏ lệnh theo quy tắc TCU).
+    Số chữ số thập phân khi làm tròn theo min_lot (0,01 -> 2 chữ số;
+    0,0001 -> 4 chữ số) để lot nhỏ (tài khoản cent) không bị round về 0.
     """
     risk_usd = equity * risk_pct
     dist = abs(entry - stop)
@@ -30,7 +32,8 @@ def lots_from_risk(equity: float, risk_pct: float, entry: float, stop: float,
         return 0.0
     raw_lots = risk_usd / (dist * contract_size)
     lots = math.floor(raw_lots / min_lot) * min_lot
-    lots = round(lots, 2)
+    decimals = max(2, -int(math.floor(math.log10(min_lot)))) if min_lot < 1 else 0
+    lots = round(lots, decimals)
     if lots < min_lot:
         return 0.0
     return lots

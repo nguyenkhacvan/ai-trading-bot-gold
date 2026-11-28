@@ -1,0 +1,238 @@
+{
+ "generated_at": "2026-11-28T23:47:45.453138+00:00",
+ "verdicts": {
+  "QM-01@XAUUSD": {
+   "condition": "WF Sharpe 2x < 0,3 hoặc MaxDD sâu hơn benchmark > 5 điểm %",
+   "wf_sharpe_2x_by_year": {
+    "WF-2021": -1.61,
+    "WF-2022": 0.22,
+    "WF-2023": -0.3,
+    "WF-2024": 1.61,
+    "WF-2025": 2.23,
+    "WF-2026": -0.57
+   },
+   "n_years_sharpe_ge_0.3": 2,
+   "maxdd_full_1x_pct": -4.99,
+   "benchmark_buy_hold_maxdd_pct": -33.9,
+   "maxdd_deeper_than_benchmark_by_pp": 28.909999999999997,
+   "verdict": "CHƯA RÕ RÀNG — chỉ 2/6 năm WF Sharpe 2x đạt ≥ 0,3; MaxDD nông hơn benchmark nhiều (không chạm điều kiện 2)"
+  },
+  "QM-01@USOIL": {
+   "condition": "WF Sharpe 2x < 0,3 hoặc MaxDD sâu hơn benchmark > 5 điểm %",
+   "wf_sharpe_2x_by_year": {
+    "WF-2021": 0.77,
+    "WF-2022": 0.55,
+    "WF-2023": -0.35,
+    "WF-2024": -0.86,
+    "WF-2025": -1.52,
+    "WF-2026": 0.2
+   },
+   "n_years_sharpe_ge_0.3": 2,
+   "maxdd_full_1x_pct": -4.66,
+   "benchmark_buy_hold_maxdd_pct": -55.32,
+   "maxdd_deeper_than_benchmark_by_pp": 50.66,
+   "verdict": "CHƯA RÕ RÀNG — chỉ 2/6 năm WF Sharpe 2x đạt ≥ 0,3; MaxDD nông hơn benchmark nhiều (không chạm điều kiện 2)"
+  },
+  "QM-01@BTCUSD": {
+   "condition": "WF Sharpe 2x < 0,3 hoặc MaxDD sâu hơn benchmark > 5 điểm %",
+   "wf_sharpe_2x_by_year": {
+    "WF-2021": -0.1,
+    "WF-2022": -1.31,
+    "WF-2023": 0.7,
+    "WF-2024": 0.55,
+    "WF-2025": -0.26,
+    "WF-2026": -0.84
+   },
+   "n_years_sharpe_ge_0.3": 2,
+   "maxdd_full_1x_pct": -4.07,
+   "benchmark_buy_hold_maxdd_pct": -76.63,
+   "maxdd_deeper_than_benchmark_by_pp": 72.56,
+   "verdict": "CHƯA RÕ RÀNG — chỉ 2/6 năm WF Sharpe 2x đạt ≥ 0,3; MaxDD nông hơn benchmark nhiều (không chạm điều kiện 2)"
+  },
+  "QM-02-basket": {
+   "condition": "WF Sharpe thấp hơn danh mục chia đều 1/3 (sau phí 2x + swap), hoặc vượt chuẩn > 15/20 chuỗi ngẫu nhiên",
+   "wf_sharpe_2x_mean": 0.145,
+   "wf_sharpe_2x_by_year": [
+    -1.56,
+    0.25,
+    -0.51,
+    1.85,
+    0.97,
+    -0.13
+   ],
+   "ew_wf_sharpe_2x_mean": 0.39833333333333326,
+   "ew_wf_sharpe_2x_by_year": [
+    0.98,
+    -0.74,
+    0.94,
+    1.7,
+    0.28,
+    -0.77
+   ],
+   "full_sharpe_2x": 0.07,
+   "ew_full_sharpe_2x": 0.53,
+   "full_return_2x_pct": -0.65,
+   "swap_mid_full_return_pct": -14.13,
+   "swap_mid_full_sharpe": -0.12,
+   "random_walk_beats_ew": "6/20",
+   "verdict": "BỊ LOẠI — WF Sharpe 2x trung bình 0.14 < EW 0.40; toàn kỳ 2x Sharpe 0.07 < EW 0.53; cộng swap-mid còn -14.13% (Sharpe -0.12). Chuỗi ngẫu nhiên 6/20 (không chạm ngưỡng 15/20)"
+  },
+  "QM-03@XAUUSD": {
+   "condition": "> 12 lệnh thua liên tiếp ngoài mẫu, hoặc kỳ vọng ròng/lệnh âm sau phí 2x",
+   "max_consec_losses_full": 3,
+   "max_consec_losses_oos_2026": 1,
+   "n_trades_oos_2026": 1,
+   "avg_net_per_trade_2x_usd": 566.3582385041401,
+   "n_trades_full_2x": 18,
+   "verdict": "ĐẠT — chuỗi thua tối đa toàn kỳ 3, OOS 2026 1 (ngưỡng 12); kỳ vọng ròng/lệnh phí 2x +566.36 USD"
+  },
+  "QM-03@USOIL": {
+   "condition": "> 12 lệnh thua liên tiếp ngoài mẫu, hoặc kỳ vọng ròng/lệnh âm sau phí 2x",
+   "max_consec_losses_full": 3,
+   "max_consec_losses_oos_2026": 1,
+   "n_trades_oos_2026": 2,
+   "avg_net_per_trade_2x_usd": 336.4663533422263,
+   "n_trades_full_2x": 13,
+   "verdict": "ĐẠT — chuỗi thua tối đa toàn kỳ 3, OOS 2026 1 (ngưỡng 12); kỳ vọng ròng/lệnh phí 2x +336.47 USD"
+  },
+  "QM-03@BTCUSD": {
+   "condition": "> 12 lệnh thua liên tiếp ngoài mẫu, hoặc kỳ vọng ròng/lệnh âm sau phí 2x",
+   "max_consec_losses_full": 5,
+   "max_consec_losses_oos_2026": 2,
+   "n_trades_oos_2026": 4,
+   "avg_net_per_trade_2x_usd": 360.268624274401,
+   "n_trades_full_2x": 23,
+   "verdict": "ĐẠT — chuỗi thua tối đa toàn kỳ 5, OOS 2026 2 (ngưỡng 12); kỳ vọng ròng/lệnh phí 2x +360.27 USD"
+  },
+  "QM-04@XAUUSD": {
+   "condition": "Kỳ vọng ròng âm ở phí 15 bp",
+   "avg_net_per_trade_by_fee_usd": {
+    "5bp": -27.78837173826744,
+    "10bp": -43.12352547331307,
+    "15bp": -54.276854545609986,
+    "20bp": -65.43018361790695
+   },
+   "n_trades_at_15bp": 29,
+   "return_at_15bp_pct": -1.57,
+   "verdict": "BỊ LOẠI — kỳ vọng ròng/lệnh ở phí 15 bp -54.28 USD (âm)"
+  },
+  "QM-04@USOIL": {
+   "condition": "Kỳ vọng ròng âm ở phí 15 bp",
+   "avg_net_per_trade_by_fee_usd": {
+    "5bp": 16.169027721672457,
+    "10bp": 13.446019032975773,
+    "15bp": 10.723010344279096,
+    "20bp": 8.00000165558242
+   },
+   "n_trades_at_15bp": 26,
+   "return_at_15bp_pct": 0.28,
+   "verdict": "ĐẠT — kỳ vọng ròng/lệnh ở phí 15 bp +10.72 USD (dương, nhưng rất nhỏ so với vốn 100.000 USD; WF các năm trái dấu, xem REPORT v3 §2)"
+  },
+  "QM-04@BTCUSD": {
+   "condition": "Kỳ vọng ròng âm ở phí 15 bp",
+   "avg_net_per_trade_by_fee_usd": {
+    "5bp": -3.377957941059338,
+    "10bp": -5.361377691200357,
+    "15bp": -7.344797441341385,
+    "20bp": -9.328217191482414
+   },
+   "n_trades_at_15bp": 48,
+   "return_at_15bp_pct": -0.35,
+   "verdict": "BỊ LOẠI — kỳ vọng ròng/lệnh ở phí 15 bp -7.34 USD (âm)"
+  },
+  "QM-05@XAU-XAG": {
+   "condition": "ADF p ngoài mẫu > 0,10, hoặc half-life > 60 ngày",
+   "beta_full": 0.482,
+   "adf_p_train": 0.8412,
+   "half_life_days": 317.5,
+   "adf_p_oos_by_year": {
+    "2023": 0.152,
+    "2024": 0.752,
+    "2025": 0.462,
+    "2026": 0.616
+   },
+   "adf_pooled_oos_2023_2026": 0.6682,
+   "beta_by_year": {
+    "2023": 0.147,
+    "2024": 0.17,
+    "2025": 0.213,
+    "2026": 0.224
+   },
+   "verdict": "BỊ LOẠI — xem REPORT v3 §2 (ghi rõ từng chỉ số)"
+  },
+  "QM-05@USOIL-UKOIL": {
+   "condition": "ADF p ngoài mẫu > 0,10, hoặc half-life > 60 ngày",
+   "beta_full": 1.02,
+   "adf_p_train": 0.0609,
+   "half_life_days": 9.5,
+   "adf_p_oos_by_year": {
+    "2023": 0.282,
+    "2024": 0.006,
+    "2025": 0.085,
+    "2026": 0.0
+   },
+   "adf_pooled_oos_2023_2026": 0.1526,
+   "beta_by_year": {
+    "2023": 1.062,
+    "2024": 1.018,
+    "2025": 1.014,
+    "2026": 1.019
+   },
+   "verdict": "ĐẠT CÓ ĐIỀU KIỆN — xem REPORT v3 §2 (ghi rõ từng chỉ số)"
+  },
+  "QM-05@BTC-ETH": {
+   "condition": "ADF p ngoài mẫu > 0,10, hoặc half-life > 60 ngày",
+   "beta_full": 0.905,
+   "adf_p_train": 0.0351,
+   "half_life_days": 69.5,
+   "adf_p_oos_by_year": {
+    "2023": 0.482,
+    "2024": 0.883,
+    "2025": 0.688,
+    "2026": 0.088
+   },
+   "adf_pooled_oos_2023_2026": 0.0679,
+   "beta_by_year": {
+    "2023": 0.277,
+    "2024": 0.639,
+    "2025": 0.796,
+    "2026": 0.801
+   },
+   "verdict": "BỊ LOẠI — xem REPORT v3 §2 (ghi rõ từng chỉ số)"
+  },
+  "QM-06-basket": {
+   "condition": "ML accuracy cao bất thường trên random-walk, hoặc WF ngoài mẫu kém hơn bản gốc không ML",
+   "full_1x": {
+    "RP-only": {
+     "return_pct": 74.7,
+     "sharpe": 0.72,
+     "maxdd_pct": -21.34,
+     "n_trades": 209
+    },
+    "L1-QM-01-noML": {
+     "return_pct": 78.15,
+     "sharpe": 0.66,
+     "maxdd_pct": -29.7,
+     "n_trades": 214
+    },
+    "L1-QM-01-ML": {
+     "return_pct": 35.36,
+     "sharpe": 0.44,
+     "maxdd_pct": -25.26,
+     "n_trades": 200
+    },
+    "EW-1/3": {
+     "return_pct": 99.46,
+     "sharpe": 0.62,
+     "maxdd_pct": -36.12
+    }
+   },
+   "wf_sharpe_1x_mean": {
+    "RP-only": 0.6083333333333333,
+    "L1-QM-01-noML": 0.4466666666666667,
+    "L1-QM-01-ML": 0.18833333333333332
+   },
+   "verdict": "Lớp Risk Parity ĐẠT (RP-only tốt nhất rổ); lớp ML BỊ LOẠI ở cấp rổ (kém hơn bản không ML cả toàn kỳ lẫn WF trung bình) — xem REPORT v3 §2"
+  }
+ }
+}

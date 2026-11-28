@@ -14,9 +14,11 @@ import pandas as pd
 from . import config
 
 
-def paper_run(result, method: str, out_dir: Path) -> dict:
+def paper_run(result, method: str, out_dir: Path, tag: str | None = None,
+              market: str | None = None) -> dict:
     """Ghi nhật ký lệnh + báo cáo ngày từ một BacktestResult (hoặc dict QM-05).
 
+    tag: hậu tố tên file (ví dụ "XAUUSD" -> paper_QM-01_XAUUSD.json).
     Trả về dict tóm tắt để in ra màn hình / đưa vào REPORT.md.
     """
     out_dir = Path(out_dir)
@@ -34,6 +36,7 @@ def paper_run(result, method: str, out_dir: Path) -> dict:
                 "entry_date": str(t["entry_date"].date()),
                 "exit_date": str(t["exit_date"].date()),
                 "direction": t.get("direction", "long"),
+                "market": t.get("market"),
                 "entry_price": round(float(t.get("entry_price", 0) or 0), 2),
                 "exit_price": round(float(t.get("exit_price", 0) or 0), 2),
                 "pnl_net_usd": round(float(t["pnl_net"]), 2),
@@ -60,6 +63,7 @@ def paper_run(result, method: str, out_dir: Path) -> dict:
     })
     summary = {
         "method": method,
+        "market": market,
         "window_start": str(curve.index[0].date()),
         "window_end": str(curve.index[-1].date()),
         "n_days": len(curve),
@@ -70,6 +74,7 @@ def paper_run(result, method: str, out_dir: Path) -> dict:
         "trades": trade_log,
         "daily_report": daily.to_dict(orient="records"),
     }
-    with open(out_dir / f"paper_{method}.json", "w", encoding="utf-8") as f:
+    fname = f"paper_{method}_{tag}.json" if tag else f"paper_{method}.json"
+    with open(out_dir / fname, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     return summary

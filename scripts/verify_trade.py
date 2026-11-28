@@ -1,10 +1,14 @@
 """Kiểm chứng bằng tay 1 giao dịch QM-01: tự tính lại EMA/ATR/tín hiệu/lot/P&L
 bằng công thức độc lập (không dùng hàm của src) rồi đối chiếu với engine.
 
-Chạy:  .venv/bin/python -m scripts.verify_trade
+Chạy:  .venv/bin/python -m scripts.verify_trade [MARKET]
+  MARKET mặc định XAUUSD (bản v1); v3 thêm USOIL (dầu) và BTCUSD để kiểm
+  chứng tay 1 giao dịch trên thị trường mới, dùng contract_size và số ngày
+  năm hoá của thị trường đó từ config.
 In ra bảng đối chiếu và kết luận KHỚP / LỆCH từng hạng mục.
 """
 
+import math
 import sys
 from pathlib import Path
 
@@ -45,26 +49,28 @@ def manual_atr(high, low, close, period=14):
     return atr, tr
 
 
-def main():
-    gold = data_loader.load_or_download("XAUUSD")
-    sig = strategies.qm01_trend_ema(gold)
-    res = run_backtest(sig, "QM-01", "1x", config.FEE_BPS_1X)
+def main(market: str = "XAUUSD"):
+    spec = config.MARKETS[market]
+    cs = spec["contract_size"]
+    dpy = spec["days_per_year"]
+    df = data_loader.load_or_download(market)
+    sig = strategies.qm01_trend_ema(df, days_per_year=dpy)
+    res = run_backtest(sig, "QM-01", "1x", config.FEE_BPS_1X,
+                       contract_size=cs, market_key=market)
     assert res.trades, "Không có lệnh nào để kiểm chứng!"
     t = res.trades[0]
-    print(f"Lệnh đầu tiên của engine: vào {t.entry_date.date()} @ {t.entry_price:.2f}, "
-          f"ra {t.exit_date.date()} @ {t.exit_price:.2f} ({t.exit_reason}), "
-          f"{t.lots} lot, P/L ròng {t.pnl_net:.2f} USD")
+    print(f"[{market}] Lệnh đầu tiên của engine: vào {t.entry_date.date()} @ "
+          f"{t.entry_price:.2f}, ra {t.exit_date.date()} @ {t.exit_price:.2f} "
+          f"({t.exit_reason}), {t.lots} lot, P/L ròng {t.pnl_net:.2f} USD")
 
     # --- Tính tay tại phiên tín hiệu (phiên trước ngày vào lệnh) ---
-    sig_date = t.entry_date - pd.Timedelta(days=1)
-    # Tìm phiên giao dịch ngay trước ngày vào lệnh
-    idx = gold.index.get_indexer([t.entry_date], method="bfill")[0]
+    idx = df.index.get_indexer([t.entry_date], method="bfill")[0]
     sig_idx = idx - 1
-    sig_day = gold.index[sig_idx]
-    close = gold["Close"]
+    sig_day = df.index[sig_idx]
+    close = df["Close"]
     ema20_m = manual_ema(close, 20)
     ema100_m = manual_ema(close, 100)
-    atr_m, _ = manual_atr(gold["High"], gold["Low"], close, 14)
+    atr_m, _ = manual_atr(df["High"], df["Low"], close, 14)
 
     print("\n--- Đối chiếu tại phiên tín hiệu", sig_day.date(), "---")
     checks = []
@@ -84,28 +90,27 @@ def main():
           f"{'KHỚP' if ok else 'LỆCH'}")
 
     # --- Tính tay cỡ lệnh ---
-    entry = gold.iloc[idx]["Open"]
+    entry = df.iloc[idx]["Open"]
     sl_dist = 2.5 * atr_m.iloc[sig_idx]
     sl = entry - sl_dist
     equity_at_entry = config.INITIAL_EQUITY  # lệnh đầu tiên, vốn chưa đổi
-    raw_lots = (equity_at_entry * 0.01) / (sl_dist * 100)
-    import math
+    raw_lots = (equity_at_entry * 0.01) / (sl_dist * cs)
     lots_m = math.floor(raw_lots / 0.01) * 0.01
-    vol = gold["Close"].pct_change().rolling(30).std().iloc[sig_idx] * np.sqrt(252)
+    vol = df["Close"].pct_change().rolling(30).std().iloc[sig_idx] * np.sqrt(dpy)
     vol_factor = min(1.0, 0.12 / vol) if vol > 0 else 1.0
     lots_m = math.floor(lots_m * vol_factor / 0.01) * 0.01
     print("\n--- Đối chiếu cỡ lệnh ---")
     print(f"  Giá vào (Open phiên sau): {entry:.2f}")
     print(f"  SL = {entry:.2f} - 2,5xATR({atr_m.iloc[sig_idx]:.2f}) = {sl:.2f}")
     print(f"  Lot thô theo rủi ro 1%: {raw_lots:.4f} -> làm tròn xuống: {math.floor(raw_lots/0.01)*0.01:.2f}")
-    print(f"  Vol 30 phiên năm hoá: {vol*100:.1f}% -> hệ số vol: {vol_factor:.3f}")
+    print(f"  Vol 30 phiên năm hoá ({dpy} ngày): {vol*100:.1f}% -> hệ số vol: {vol_factor:.3f}")
     print(f"  Lot tay tính: {lots_m:.2f} | engine: {t.lots:.2f} | "
           f"{'KHỚP' if abs(lots_m - t.lots) < 0.005 else 'LỆCH'}")
     checks.append(abs(lots_m - t.lots) < 0.005)
 
     # --- Tính tay P/L ---
     fee_rate = (8 + 2) / 10000
-    units = t.lots * 100
+    units = t.lots * cs
     gross_m = units * (t.exit_price - t.entry_price)
     fees_m = units * t.entry_price * fee_rate + units * t.exit_price * fee_rate
     pnl_m = gross_m - fees_m
@@ -122,5 +127,6 @@ def main():
 
 
 if __name__ == "__main__":
-    ok = main()
+    market = sys.argv[1] if len(sys.argv) > 1 else "XAUUSD"
+    ok = main(market)
     sys.exit(0 if ok else 1)

@@ -45,10 +45,15 @@ def wilder_rsi(close: pd.Series, period: int = 2) -> pd.Series:
     return rsi
 
 
-def rolling_vol_annualised(close: pd.Series, window: int = 30) -> pd.Series:
-    """Biến động thực tế năm hoá: std lợi suất ngày x sqrt(252)."""
+def rolling_vol_annualised(close: pd.Series, window: int = 30,
+                           days_per_year: int = 252) -> pd.Series:
+    """Biến động thực tế năm hoá: std lợi suất ngày x sqrt(days_per_year).
+
+    TCU: riêng BTC dùng 365 ngày khi quy đổi biến động năm; Vàng/Dầu dùng
+    252 (quy ước chuẩn của v2, ghi rõ trong research-v3 §2.1).
+    """
     ret = close.pct_change()
-    return ret.rolling(window).std() * np.sqrt(252)
+    return ret.rolling(window).std() * np.sqrt(days_per_year)
 
 
 def donchian_high(close: pd.Series, period: int) -> pd.Series:

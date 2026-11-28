@@ -48,7 +48,9 @@ def required_equity(entry: float, sl_dist: float, risk_pct: float,
     return max(risk_bound, exposure_bound)
 
 
-def signal_required_equities(sig: pd.DataFrame) -> pd.DataFrame:
+def signal_required_equities(sig: pd.DataFrame,
+                             contract_size: float = 100.0,
+                             min_lot: float = 0.01) -> pd.DataFrame:
     """Vốn tối thiểu cần cho từng tín hiệu enter trong DataFrame tín hiệu.
 
     Mỗi tín hiệu tại phiên t-1 được khớp ở giá mở cửa phiên t; dùng
@@ -66,6 +68,7 @@ def signal_required_equities(sig: pd.DataFrame) -> pd.DataFrame:
             sl_dist=float(prev["sl_dist"]),
             risk_pct=float(prev["risk_pct"]),
             vol_factor=float(prev["vol_factor"]),
+            contract_size=contract_size, min_lot=min_lot,
         )
         rows.append({
             "date": sig.index[i],
@@ -81,7 +84,9 @@ def signal_required_equities(sig: pd.DataFrame) -> pd.DataFrame:
 
 
 def verified_min_capital(sig_window: pd.DataFrame, method: str, fee_bps: float,
-                         grid: list | None = None) -> float | None:
+                         grid: list | None = None,
+                         contract_size: float = 100.0,
+                         min_lot: float = 0.01) -> float | None:
     """Vốn khởi đầu nhỏ nhất (kiểm chứng bằng backtest thật) để trong cửa
     sổ có ít nhất 1 lệnh.
 
@@ -97,7 +102,9 @@ def verified_min_capital(sig_window: pd.DataFrame, method: str, fee_bps: float,
 
     def n_trades(equity: float) -> int:
         return run_backtest(sig_window, method, "1x", fee_bps,
-                            initial_equity=equity).n_trades
+                            initial_equity=equity,
+                            contract_size=contract_size,
+                            min_lot=min_lot).n_trades
 
     lo, hi = 0.0, None
     for g in grid:
@@ -124,7 +131,9 @@ def verified_min_capital(sig_window: pd.DataFrame, method: str, fee_bps: float,
 
 
 def min_capital_by_year(sig: pd.DataFrame, method: str, fee_bps: float,
-                        years: list[int]) -> list[dict]:
+                        years: list[int],
+                        contract_size: float = 100.0,
+                        min_lot: float = 0.01) -> list[dict]:
     """Ngưỡng vốn tối thiểu từng năm cho một phương pháp.
 
     Mỗi năm trả về: số tín hiệu, vốn tối thiểu giải tích (min/median/max
@@ -134,10 +143,12 @@ def min_capital_by_year(sig: pd.DataFrame, method: str, fee_bps: float,
     out = []
     for year in years:
         window = sig[sig.index.year == year]
-        reqs = signal_required_equities(window)
+        reqs = signal_required_equities(window, contract_size, min_lot)
         req_vals = pd.to_numeric(reqs["required_equity"], errors="coerce")
         finite = reqs[np.isfinite(req_vals)]
-        verified = verified_min_capital(window, method, fee_bps)
+        verified = verified_min_capital(window, method, fee_bps,
+                                        contract_size=contract_size,
+                                        min_lot=min_lot)
         out.append({
             "year": year,
             "n_signals": int(len(reqs)),
@@ -217,6 +228,52 @@ def monte_carlo(trades_pnl: list[float], initial_equity: float,
 
 
 # -------------------------------------------------------------- stress test
+def find_worst_drawdown_window(df: pd.DataFrame) -> dict:
+    """Cửa sổ giảm sâu nhất toàn kỳ: đỉnh Close cao nhất tới đáy Low thấp
+    nhất sau đỉnh đó (mức giảm % lớn nhất). Dùng để chọn cửa sổ stress
+    test từng thị trường từ dữ liệu thật (thay vì số tra cứu web)."""
+    peak_price, trough_price = -1.0, None
+    peak_date, trough_date = None, None
+    best = {"decline_pct": 0.0}
+    for date, row in df.iterrows():
+        if row["Close"] > peak_price:
+            peak_price, peak_date = float(row["Close"]), date
+            trough_price, trough_date = float(row["Low"]), date
+        elif row["Low"] < trough_price:
+            trough_price, trough_date = float(row["Low"]), date
+            decline = (trough_price / peak_price - 1.0) * 100
+            if decline < best["decline_pct"]:
+                best = {
+                    "start": str(peak_date.date()),
+                    "end": str(trough_date.date()),
+                    "peak_close": round(peak_price, 2),
+                    "trough_low": round(trough_price, 2),
+                    "decline_pct": round(decline, 2),
+                    "n_bars": int(len(df.loc[peak_date:trough_date])),
+                }
+    return best
+
+
+def measure_window(df: pd.DataFrame, start: str, end: str) -> dict:
+    """Đo cửa sổ cho trước từ dữ liệu: đỉnh Close cao nhất trong cửa sổ
+    tới đáy Low thấp nhất sau đỉnh đó. Dùng để kiểm chứng các cửa sổ stress
+    test đề xuất trong research-v3 §6.4 (số tra cứu web) bằng dữ liệu thật."""
+    w = df.loc[start:end]
+    peak_date = w["Close"].idxmax()
+    peak_price = float(w.loc[peak_date, "Close"])
+    after = df.loc[peak_date:end]
+    trough_date = after["Low"].idxmin()
+    trough_price = float(after.loc[trough_date, "Low"])
+    return {
+        "start": str(peak_date.date()),
+        "end": str(trough_date.date()),
+        "peak_close": round(peak_price, 2),
+        "trough_low": round(trough_price, 2),
+        "decline_pct": round((trough_price / peak_price - 1.0) * 100, 2),
+        "n_bars": int(len(df.loc[peak_date:trough_date])),
+    }
+
+
 def find_correction_window(df: pd.DataFrame,
                            since: str = "2026-10-01") -> dict:
     """Cửa sổ điều chỉnh mạnh cuối 2026: đỉnh Close cao nhất từ `since`

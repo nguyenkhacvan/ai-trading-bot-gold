@@ -1,0 +1,147 @@
+{
+  "method": "QM-06",
+  "market": "USOIL",
+  "window_start": "2026-10-28",
+  "window_end": "2026-11-27",
+  "n_days": 22,
+  "initial_equity_usd": 100000.0,
+  "final_equity_usd": 99668.65,
+  "return_pct": -0.33,
+  "n_trades": 2,
+  "trades": [
+    {
+      "entry_date": "2026-11-03",
+      "exit_date": "2026-11-10",
+      "direction": "long",
+      "entry_price": 96.3,
+      "exit_price": 84.99,
+      "lots": 0.24,
+      "pnl_net_usd": -275.87,
+      "exit_reason": "stop_loss",
+      "hold_days": 5
+    },
+    {
+      "entry_date": "2026-11-10",
+      "exit_date": "2026-11-20",
+      "direction": "long",
+      "entry_price": 86.43,
+      "exit_price": 83.68,
+      "lots": 0.19,
+      "pnl_net_usd": -55.48,
+      "exit_reason": "signal",
+      "hold_days": 8
+    }
+  ],
+  "daily_report": [
+    {
+      "date": "2026-10-28",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-10-29",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-10-30",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-02",
+      "equity_usd": 100000.0,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-03",
+      "equity_usd": 99992.65,
+      "daily_return_pct": -0.007
+    },
+    {
+      "date": "2026-11-04",
+      "equity_usd": 99801.37,
+      "daily_return_pct": -0.191
+    },
+    {
+      "date": "2026-11-05",
+      "equity_usd": 99858.97,
+      "daily_return_pct": 0.058
+    },
+    {
+      "date": "2026-11-06",
+      "equity_usd": 99866.41,
+      "daily_return_pct": 0.007
+    },
+    {
+      "date": "2026-11-09",
+      "equity_usd": 99770.89,
+      "daily_return_pct": -0.096
+    },
+    {
+      "date": "2026-11-10",
+      "equity_usd": 99715.08,
+      "daily_return_pct": -0.056
+    },
+    {
+      "date": "2026-11-11",
+      "equity_usd": 99724.39,
+      "daily_return_pct": 0.009
+    },
+    {
+      "date": "2026-11-12",
+      "equity_usd": 99766.38,
+      "daily_return_pct": 0.042
+    },
+    {
+      "date": "2026-11-13",
+      "equity_usd": 99762.96,
+      "daily_return_pct": -0.003
+    },
+    {
+      "date": "2026-11-16",
+      "equity_usd": 99709.0,
+      "daily_return_pct": -0.054
+    },
+    {
+      "date": "2026-11-17",
+      "equity_usd": 99714.51,
+      "daily_return_pct": 0.006
+    },
+    {
+      "date": "2026-11-18",
+      "equity_usd": 99662.26,
+      "daily_return_pct": -0.052
+    },
+    {
+      "date": "2026-11-19",
+      "equity_usd": 99661.31,
+      "daily_return_pct": -0.001
+    },
+    {
+      "date": "2026-11-20",
+      "equity_usd": 99668.65,
+      "daily_return_pct": 0.007
+    },
+    {
+      "date": "2026-11-23",
+      "equity_usd": 99668.65,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-24",
+      "equity_usd": 99668.65,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-25",
+      "equity_usd": 99668.65,
+      "daily_return_pct": 0.0
+    },
+    {
+      "date": "2026-11-27",
+      "equity_usd": 99668.65,
+      "daily_return_pct": 0.0
+    }
+  ]
+}

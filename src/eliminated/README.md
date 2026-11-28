@@ -1,11 +1,21 @@
-# Phương pháp đã bị loại — QM-04 và QM-05
+# Phương pháp đã bị loại — QM-04 và QM-05 (bản v2, trên vàng)
 
-Hai phương pháp này **không còn chạy trong hệ thống chính**. Code được giữ
-nguyên vẹn ở đây để sau này vẫn xem lại / kiểm chứng được, nhưng các
-runner (`scripts/run_backtest.py`, `scripts/run_paper.py`) chỉ chạy 4
-phương pháp còn lại (QM-01, QM-02, QM-03, QM-06). Muốn chạy lại QM-04
-hay QM-05 phải import trực tiếp module trong thư mục này — cố tình làm
-vậy để không ai vô tình dùng lại một phương pháp đã bị khai tử.
+> **Cập nhật v3 (29/11/2026):** QM-04 và QM-05 **đã được khôi phục có điều
+> kiện ở v3 theo từng thị trường/cặp** — xem `src/strategies.py`
+> (`get_strategy()` chặn QM-04 theo thị trường) và `src/pairs.py`
+> (QM-05 cả 3 cặp), trạng thái trong `src/config.py`
+> (`METHOD_MARKET_STATUS`). Kết luận v3: QM-04 chỉ đạt trên dầu
+> (rất yếu); QM-05 chỉ cặp WTI/Brent đạt có điều kiện. Thư mục này giữ
+> code v2 nguyên vẹn để đối chiếu; các số dưới đây là **chỉ trên vàng,
+> bản v2** — không áp dụng cho dầu/BTC hay các cặp khác.
+
+Hai phương pháp này **không còn chạy trong hệ thống chính** (bản v2).
+Code được giữ nguyên vẹn ở đây để sau này vẫn xem lại / kiểm chứng
+được, nhưng các runner v2 (`scripts/run_backtest.py`,
+`scripts/run_paper.py`) chỉ chạy 4 phương pháp còn lại (QM-01, QM-02,
+QM-03, QM-06). Muốn chạy lại QM-04 hay QM-05 phải import trực tiếp
+module trong thư mục này — cố tình làm vậy để không ai vô tình dùng lại
+một phương pháp đã bị khai tử.
 
 ## QM-04 — RSI(2) lọc SMA100 (`qm04_rsi2.py`)
 
@@ -46,6 +56,8 @@ ADF p-value ngoài mẫu đều > 0,10 (thậm chí > 0,4), half-life 317,5 ngà
 dịch toàn kỳ (+1,56% ở phí 1x, 16 lệnh) không có nền tảng thống kê; nếu
 spread không hồi quy về trung bình thì đó chỉ là may mắn. → **BỊ LOẠI**.
 
-Ghi chú: dữ liệu bạc SI=F không còn được tải trong quy trình mặc định
-(`scripts/download_data.py` chỉ tải XAUUSD). Muốn chạy lại QM-05 phải
-tải SI=F thủ công.
+Ghi chú: dữ liệu bạc SI=F **đã được tải lại trong v3**
+(`scripts/download_data.py` tải đủ 6 mã) để chạy QM-05 cả 3 cặp; muốn
+chạy lại QM-05 v2 trên cặp Vàng/Bạc vẫn dùng file `data/XAGUSD.csv`.
+Ở v3, cặp Vàng/Bạc vẫn bị loại (ADF ngoài mẫu 0,152/0,752/0,462/0,616,
+gộp 0,668; half-life 317,5 ngày; beta 0,482) — xem REPORT.md §2.
