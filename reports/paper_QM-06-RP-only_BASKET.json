@@ -5,9 +5,9 @@
   "window_end": "2026-11-27",
   "n_days": 22,
   "initial_equity_usd": 100000.0,
-  "final_equity_usd": 87220.84,
-  "return_pct": -12.78,
-  "n_trades": 9,
+  "final_equity_usd": 90738.74,
+  "return_pct": -9.26,
+  "n_trades": 3,
   "trades": [
     {
       "entry_date": "2026-11-02",
@@ -41,72 +41,6 @@
       "pnl_net_usd": -3925.36,
       "exit_reason": "kill_switch",
       "hold_days": 15
-    },
-    {
-      "entry_date": "2026-11-18",
-      "exit_date": "2026-11-19",
-      "direction": "long",
-      "market": "XAUUSD",
-      "entry_price": 3855.2,
-      "exit_price": 3730.3,
-      "pnl_net_usd": -1457.34,
-      "exit_reason": "kill_switch",
-      "hold_days": 1
-    },
-    {
-      "entry_date": "2026-11-18",
-      "exit_date": "2026-11-19",
-      "direction": "long",
-      "market": "USOIL",
-      "entry_price": 85.75,
-      "exit_price": 82.82,
-      "pnl_net_usd": -941.97,
-      "exit_reason": "kill_switch",
-      "hold_days": 1
-    },
-    {
-      "entry_date": "2026-11-18",
-      "exit_date": "2026-11-19",
-      "direction": "long",
-      "market": "BTCUSD",
-      "entry_price": 64893.95,
-      "exit_price": 62987.27,
-      "pnl_net_usd": -651.06,
-      "exit_reason": "kill_switch",
-      "hold_days": 1
-    },
-    {
-      "entry_date": "2026-11-20",
-      "exit_date": "2026-11-27",
-      "direction": "long",
-      "market": "XAUUSD",
-      "entry_price": 3633.8,
-      "exit_price": 3639.6,
-      "pnl_net_usd": -7.37,
-      "exit_reason": "window_end",
-      "hold_days": 7
-    },
-    {
-      "entry_date": "2026-11-20",
-      "exit_date": "2026-11-27",
-      "direction": "long",
-      "market": "USOIL",
-      "entry_price": 83.68,
-      "exit_price": 83.08,
-      "pnl_net_usd": -115.01,
-      "exit_reason": "window_end",
-      "hold_days": 7
-    },
-    {
-      "entry_date": "2026-11-20",
-      "exit_date": "2026-11-27",
-      "direction": "long",
-      "market": "BTCUSD",
-      "entry_price": 61901.82,
-      "exit_price": 59866.37,
-      "pnl_net_usd": -345.15,
-      "exit_reason": "window_end",
-      "hold_days": 7
     }
   ],
   "daily_report": [
@@ -187,38 +121,38 @@
     },
     {
       "date": "2026-11-18",
-      "equity_usd": 88036.1,
-      "daily_return_pct": -2.978
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     },
     {
       "date": "2026-11-19",
-      "equity_usd": 87688.37,
-      "daily_return_pct": -0.395
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     },
     {
       "date": "2026-11-20",
-      "equity_usd": 86604.29,
-      "daily_return_pct": -1.236
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     },
     {
       "date": "2026-11-23",
-      "equity_usd": 87098.71,
-      "daily_return_pct": 0.571
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     },
     {
       "date": "2026-11-24",
-      "equity_usd": 86699.1,
-      "daily_return_pct": -0.459
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     },
     {
       "date": "2026-11-25",
-      "equity_usd": 86913.97,
-      "daily_return_pct": 0.248
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     },
     {
       "date": "2026-11-27",
-      "equity_usd": 87220.84,
-      "daily_return_pct": 0.353
+      "equity_usd": 90738.74,
+      "daily_return_pct": 0.0
     }
   ]
 }

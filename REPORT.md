@@ -1,4 +1,16 @@
-# Báo cáo kiểm thử — Bot AI Trading 3 thị trường, bản v3 (6 phương pháp)
+# Báo cáo kiểm thử — Bot AI Trading 3 thị trường, bản v3.1 (6 phương pháp)
+
+> **Bản sửa v3.1 (29/11/2026): sửa lỗi thiết kế engine rổ** — kill switch
+> (−2%/ngày) trước đây chỉ cấm vào lại 1 phiên rồi cho vào lại ngay, làm
+> rổ vào–bị đóng–vào lại liên tục trong đợt giảm (paper 30 ngày QM-02 rổ
+> −19,50%). Từ v3.1, kill switch **cấm vào lại tới ngày quyết định (tái
+> cân bằng) tiếp theo** (`src/portfolio.py`, cờ `ks_blocked`; test mới
+> trong `tests/test_portfolio.py`). Toàn bộ pipeline danh mục đã chạy lại
+> (`run_portfolio`, `run_paper`, `run_analysis`, `make_dashboard`) và
+> chạy lại lần 2 để đối chiếu — 3 file JSON chính giống hệt lần 1 (trừ
+> timestamp). **Mọi số rổ trong báo cáo này là số mới sau khi sửa** (so
+> với số v3 cũ ghi trong từng mục); số đơn tài sản và cặp không đổi vì
+> engine đó không đụng tới.
 
 Ngày chạy: 29/11/2026. Dữ liệu: Yahoo Finance (proxy), 6 mã — vàng GC=F
 (XAUUSD), bạc SI=F (XAGUSD), dầu WTI CL=F (USOIL), dầu Brent BZ=F
@@ -91,15 +103,19 @@ ngưỡng vốn, WF, OOS, độ nhạy, Monte Carlo, stress test, swap, cent),
   năm 2023 p = 0,282 — theo đúng chữ điều kiện khai tử thì cặp này ở
   ranh giới, phải theo dõi sát (xem §2).
 - **Rổ 3 tài sản KHÔNG tốt hơn bản 1 tài sản — với QM-02 thì tệ hơn
-  hẳn:** QM-02 rổ +11,26% (Sharpe 0,19, MaxDD −33,95%, 44 lần kill
-  switch) so với QM-02 vàng đơn tài sản +15,52% (Sharpe 0,61,
-  MaxDD −8,24%); so với benchmark chia đều 1/3 (+99,46%, Sharpe 0,62)
-  thì rổ QM-02 **bị loại** theo điều kiện khai tử. Ngoại lệ duy nhất là
-  **Risk Parity (QM-06 RP-only): +74,70%, Sharpe 0,72** — tốt nhất
-  trong các biến thể rổ, nhưng MaxDD −21,34% và paper 30 ngày −12,78%.
-- **Lớp ML của QM-06 bị loại ở cấp rổ:** bản có ML +35,36% (Sharpe
-  0,44), kém xa bản không ML +78,15% (Sharpe 0,66) và RP-only +74,70%;
-  WF trung bình có ML 0,19 so với không ML 0,45 và RP-only 0,61.
+  hẳn (sau khi sửa kill switch, số v3.1):** QM-02 rổ +8,60% (Sharpe
+  0,18, MaxDD −21,59%, 23 lần kill switch) so với QM-02 vàng đơn tài sản
+  +15,52% (Sharpe 0,61, MaxDD −8,24%); so với benchmark chia đều 1/3
+  (+82,61%, Sharpe 0,68) thì rổ QM-02 **bị loại** theo điều kiện khai tử.
+  Ngoại lệ duy nhất là **Risk Parity (QM-06 RP-only): +59,56%, Sharpe
+  0,68** — tốt nhất trong các biến thể rổ, nhưng MaxDD −18,38% và paper
+  30 ngày −9,26%.
+- **Lớp ML của QM-06 vẫn bị loại ở cấp rổ (WF kém hơn bản không ML ở
+  cả hai lớp 1), nhưng khoảng cách đã thu hẹp mạnh sau khi sửa kill
+  switch:** lớp 1 = QM-01, có ML +40,35% (Sharpe 0,54) gần ngang không
+  ML +41,19% (Sharpe 0,49); WF trung bình có ML 0,07 so với không ML
+  0,16 và RP-only 0,24. Ở lớp 1 = QM-02, có ML vẫn kém xa (−6,34% so
+  với +12,16%).
 - **Swap là chi phí thật lớn nhất với chiến lược giữ dài:** cộng swap
   kịch bản trung bình, QM-02 vàng đơn tài sản đảo từ +15,52% thành
   **−5,95%**; QM-01 vàng từ +20,86% còn +10,61%; QM-06 vàng từ +29,06%
@@ -108,11 +124,12 @@ ngưỡng vốn, WF, OOS, độ nhạy, Monte Carlo, stress test, swap, cent),
   đơn tài sản); dầu và BTC khá hơn (QM-03 dầu OOS +4,37%, QM-06 dầu
   2/2 lệnh thắng) nhưng mẫu chỉ 2–7 lệnh/thị trường.
 - **Paper-trading 30 ngày (28/10–27/11/2026):** vàng đứng ngoài hoàn
-  toàn (0 lệnh); dầu/BTC lỗ nhẹ (−0,02% đến −1,50%); **rổ lỗ nặng:
-  QM-02 rổ −19,50%, RP-only −12,78%** — do dầu rơi 102 → 80 USD và
-  engine rổ vào lại liên tục sau mỗi lần kill switch (xem §12).
-- **Unit test 76/76 pass** (47 test v2-era gồm 3 test viết lại theo ngữ
-  nghĩa v3 + 29 test mới).
+  toàn (0 lệnh); dầu/BTC lỗ nhẹ (−0,02% đến −1,50%); **rổ lỗ ít hơn hẳn
+  sau khi sửa kill switch: QM-02 rổ −6,14% (chỉ 1 lệnh, bị chặn vào lại
+  tới kỳ tái cân bằng sau), RP-only −9,26%, L1-QM-01-noML −4,37%** (xem
+  §12).
+- **Unit test 77/77 pass** (76 test v3 + 1 test mới chứng minh kill
+  switch rổ chặn vào lại tới ngày quyết định tiếp theo).
 
 ## 2. Đối chiếu điều kiện khai tử của TCU (từng phương pháp × thị trường/cặp/rổ)
 
@@ -125,7 +142,7 @@ trong `reports/kill_conditions_v3.json`.
 | QM-01 | XAUUSD | WF Sharpe 2x < 0,3, hoặc MaxDD sâu hơn benchmark > 5 điểm % | WF Sharpe 2x: −1,61; +0,22; −0,30; +1,61; +2,23; −0,57 (chỉ 2/6 năm ≥ 0,3). MaxDD −4,99% vs benchmark −33,90% (nông hơn nhiều) | **Chưa rõ ràng** |
 | QM-01 | USOIL | như trên | WF Sharpe 2x: +0,77; +0,55; −0,35; −0,86; −1,52; +0,20 (2/6 năm ≥ 0,3). MaxDD −4,66% vs −55,32% | **Chưa rõ ràng** |
 | QM-01 | BTCUSD | như trên | WF Sharpe 2x: −0,10; −1,31; +0,70; +0,55; −0,26; −0,84 (2/6 năm ≥ 0,3). MaxDD −4,07% vs −76,63% | **Chưa rõ ràng** |
-| QM-02 | Rổ 3 tài sản | WF Sharpe < danh mục chia đều 1/3 (sau phí 2x + swap), hoặc vượt chuẩn > 15/20 chuỗi ngẫu nhiên | WF Sharpe 2x trung bình **0,14 < EW 0,40**; toàn kỳ 2x Sharpe 0,07 < EW 0,53; + swap-mid −14,13% (Sharpe −0,12). Chuỗi ngẫu nhiên 6/20 (không chạm ngưỡng) | **BỊ LOẠI** |
+| QM-02 | Rổ 3 tài sản | WF Sharpe < danh mục chia đều 1/3 (sau phí 2x + swap), hoặc vượt chuẩn > 15/20 chuỗi ngẫu nhiên | WF Sharpe 2x trung bình **−0,00 < EW 0,35**; toàn kỳ 2x Sharpe 0,02 < EW 0,66; + swap-mid −14,42% (Sharpe −0,17). Chuỗi ngẫu nhiên 5/20 (không chạm ngưỡng) | **BỊ LOẠI** |
 | QM-02 | Đơn tài sản (từng thị trường) | — (điều kiện khai tử chỉ có ý nghĩa ở cấp rổ) | XAU +15,52% S0,61; USOIL −3,87% S−0,60; BTC +12,53% S0,44 @100k 1x | Không đối chiếu; giữ để so sánh với bản rổ |
 | QM-03 | XAUUSD | > 12 lệnh thua liên tiếp ngoài mẫu, hoặc kỳ vọng ròng/lệnh âm sau phí 2x | Chuỗi thua tối đa toàn kỳ 3, OOS 2026: 1; kỳ vọng ròng/lệnh 2x **+566,36 USD** | **ĐẠT** |
 | QM-03 | USOIL | như trên | Chuỗi thua tối đa 3, OOS 2026: 1; kỳ vọng ròng/lệnh 2x **+336,47 USD** | **ĐẠT** |
@@ -136,8 +153,8 @@ trong `reports/kill_conditions_v3.json`.
 | QM-05 | XAU-XAG | ADF p ngoài mẫu > 0,10, hoặc half-life > 60 ngày | ADF p: 0,152; 0,752; 0,462; 0,616 (gộp 0,668); half-life **317,5 ngày**; beta 0,482 | **BỊ LOẠI** |
 | QM-05 | USOIL-UKOIL | như trên | ADF p: 0,282 (2023); 0,006; 0,085; 0,000 (gộp **0,153**); half-life **9,5 ngày**; beta 1,02 (ổn định 1,01–1,06); backtest +19,92% @100k 1x | **ĐẠT CÓ ĐIỀU KIỆN** |
 | QM-05 | BTC-ETH | như trên | ADF p: 0,482; 0,883; 0,688; 0,088 (gộp 0,068); half-life **69,5 ngày**; beta 0,905; backtest −12,73% @100k 1x | **BỊ LOẠI** |
-| QM-06 | Rổ 3 tài sản (lớp Risk Parity) | WF ngoài mẫu kém hơn bản không ML, hoặc ML chính xác cao bất thường trên random-walk | RP-only toàn kỳ +74,70% Sharpe 0,72, WF Sharpe TB 0,61; L1-QM-01-noML +78,15% Sharpe 0,66, WF TB 0,45; EW +99,46% Sharpe 0,62 | **Lớp RP: ĐẠT** |
-| QM-06 | Rổ 3 tài sản (lớp ML) | như trên (lớp ML) | Có ML: +35,36% Sharpe 0,44, WF TB **0,19** — kém hơn bản không ML cả toàn kỳ lẫn WF | **Lớp ML: BỊ LOẠI ở cấp rổ** |
+| QM-06 | Rổ 3 tài sản (lớp Risk Parity) | WF ngoài mẫu kém hơn bản không ML, hoặc ML chính xác cao bất thường trên random-walk | RP-only toàn kỳ +59,56% Sharpe 0,68, WF Sharpe TB 0,24; L1-QM-01-noML +41,19% Sharpe 0,49, WF TB 0,16; EW +82,61% Sharpe 0,68 | **Lớp RP: ĐẠT** |
+| QM-06 | Rổ 3 tài sản (lớp ML) | như trên (lớp ML) | Có ML (lớp 1 = QM-01): +40,35% Sharpe 0,54, WF TB **0,07** — toàn kỳ gần ngang không ML (+41,19%, S0,49) nhưng WF vẫn kém (0,07 < 0,16); lớp 1 = QM-02: có ML −6,34% so với không ML +12,16%, WF −0,52 < −0,03 | **Lớp ML: BỊ LOẠI ở cấp rổ** |
 | QM-06 | Đơn tài sản | — (khai tử ở cấp rổ) | XAU +29,06% S1,07 (8 lệnh); USOIL −0,45% S−0,05; BTC −1,37% S−0,46 @100k 1x | Chỉ vàng tốt; dầu/BTC âm |
 
 **Lưu ý về QM-04 trên vàng:** ghi chú cũ trong `src/config.py`
@@ -159,9 +176,9 @@ năm": (1) ADF **gộp** ngoài mẫu 2023–2026 p = **0,153 > 0,10** — nếu
 ngưỡng cắt lỗ. Vì vậy: giữ trong hệ thống chạy chính **với điều kiện
 kiểm tra lại ADF mỗi năm**; nếu năm tiếp theo ADF p > 0,10 nữa thì loại.
 
-**Quyết định chốt ở v3 (research-v3 §9.4):** (1) Lớp 1 của QM-06: chạy
-cả hai biến thể — **QM-01 tốt hơn QM-02** (L1-QM-01-noML +78,15% vs
-L1-QM-02-noML +16,09% toàn kỳ 1x); (2) tổng rủi ro QM-05 khi chạy nhiều
+**Quyết định chốt ở v3 (research-v3 §9.4), cập nhật số v3.1:** (1) Lớp 1 của QM-06: chạy
+cả hai biến thể — **QM-01 tốt hơn QM-02** (L1-QM-01-noML +41,19% vs
+L1-QM-02-noML +12,16% toàn kỳ 1x); (2) tổng rủi ro QM-05 khi chạy nhiều
 cặp: giới hạn tổng ≤ 1% vốn (lựa chọn của dự án, `PAIRS_TOTAL_RISK_PCT`);
 (3) nhãn ML giữ "lợi suất 5 phiên tới > 0" của v2; (4) SL tính lot QM-02
 giữ 2,5×ATR như v2; (5) chân Y/X: Y = mã đầu tiên trong tên cặp;
@@ -264,56 +281,69 @@ phí 1x/2x, vốn 100.000 USD).
 
 | Biến thể rổ | Phí | Lệnh | Return | Sharpe | MaxDD | Win rate | Kill switch |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **QM-02-basket** (rổ momentum 1/σ) | 1x | 129 | +11,26% | 0,19 | −33,95% | 54,3% | 44 |
-| QM-02-basket | 2x | 124 | −0,65% | 0,07 | −35,12% | 57,3% | 42 |
-| QM-02-basket + swap-mid | 1x+swap | 116 | −14,13% | −0,12 | −38,62% | 57,8% | 40 |
-| **EW-1/3** (benchmark chia đều) | 1x | 378 | +99,46% | 0,62 | −36,12% | 51,6% | 102 |
-| EW-1/3 | 2x | 382 | +75,15% | 0,53 | −37,98% | 50,8% | 102 |
-| **QM-06-RP-only** (chỉ Risk Parity) | 1x | 209 | +74,70% | 0,72 | −21,34% | 56,5% | 31 |
-| QM-06-RP-only | 2x | 219 | +70,29% | 0,69 | −20,06% | 56,2% | 31 |
-| QM-06 L1-QM-01, không ML | 1x | 214 | **+78,15%** | 0,66 | −29,70% | 53,7% | 56 |
-| QM-06 L1-QM-01, không ML | 2x | 210 | +54,07% | 0,52 | −30,50% | 56,7% | 55 |
-| QM-06 L1-QM-01, có ML | 1x | 200 | +35,36% | 0,44 | −25,26% | 55,0% | 36 |
-| QM-06 L1-QM-01, có ML | 2x | 194 | +16,73% | 0,26 | −26,31% | 53,1% | 31 |
-| QM-06 L1-QM-02, không ML | 1x | 132 | +16,09% | 0,24 | −30,92% | 51,5% | 44 |
-| QM-06 L1-QM-02, có ML | 1x | 208 | −2,06% | 0,04 | −21,50% | 52,4% | 38 |
+| **QM-02-basket** (rổ momentum 1/σ) | 1x | 73 | +8,60% | 0,18 | −21,59% | 56,2% | 23 |
+| QM-02-basket | 2x | 101 | −3,28% | 0,02 | −22,07% | 56,4% | 21 |
+| QM-02-basket + swap-mid | 1x+swap | 80 | −14,42% | −0,17 | −25,32% | 65,0% | 19 |
+| **EW-1/3** (benchmark chia đều) | 1x | 174 | +82,61% | 0,68 | −21,62% | 53,4% | 50 |
+| EW-1/3 | 2x | 180 | +78,85% | 0,66 | −23,13% | 51,7% | 53 |
+| **QM-06-RP-only** (chỉ Risk Parity) | 1x | 156 | +59,56% | 0,68 | −18,38% | 59,6% | 23 |
+| QM-06-RP-only | 2x | 158 | +37,02% | 0,49 | −18,93% | 59,5% | 25 |
+| QM-06 L1-QM-01, không ML | 1x | 133 | **+41,19%** | 0,49 | −19,09% | 54,1% | 35 |
+| QM-06 L1-QM-01, không ML | 2x | 126 | +26,97% | 0,37 | −19,65% | 51,6% | 35 |
+| QM-06 L1-QM-01, có ML | 1x | 131 | +40,35% | 0,54 | −16,39% | 55,0% | 29 |
+| QM-06 L1-QM-01, có ML | 2x | 130 | +21,42% | 0,35 | −17,38% | 51,5% | 30 |
+| QM-06 L1-QM-02, không ML | 1x | 76 | +12,16% | 0,22 | −24,11% | 57,9% | 23 |
+| QM-06 L1-QM-02, có ML | 1x | 127 | −6,34% | −0,07 | −21,15% | 49,6% | 20 |
+
+> Số v3 cũ để đối chiếu: QM-02-basket 1x 129 lệnh, +11,26%, S0,19,
+> MaxDD −33,95%, KS 44; EW-1/3 1x 378 lệnh, +99,46%, S0,62, KS 102;
+> RP-only 1x 209 lệnh, +74,70%, S0,72, KS 31; L1-QM-01-noML 1x 214
+> lệnh, +78,15%, S0,66, KS 56. Sau khi sửa, **số lệnh giảm ~40%, số lần
+> kill switch giảm ~50%, MaxDD nông hơn rõ rệt ở mọi biến thể** (rổ
+> đứng ngoài trong đợt giảm thay vì vào–bị đóng–vào lại), nhưng return
+> cũng giảm theo vì ít thời gian trong thị trường hơn.
 
 ### 4b. Walk-forward rổ (Sharpe 1x theo từng năm)
 
 | Biến thể | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | Trung bình |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| QM-02-basket | −1,45 | +0,26 | −0,43 | +1,92 | +1,10 | +0,27 | +0,28 |
-| EW-1/3 | +1,01 | −0,60 | +1,03 | +1,79 | +0,36 | −0,62 | +0,50 |
-| QM-06-RP-only | +0,62 | +0,01 | +0,99 | +2,15 | +0,88 | −1,00 | **+0,61** |
-| QM-06 L1-QM-01, không ML | −0,19 | +0,20 | +0,79 | +1,87 | +1,35 | −1,34 | +0,45 |
-| QM-06 L1-QM-01, có ML | 0,00 | +0,59 | −0,62 | +0,70 | +1,27 | −0,81 | +0,19 |
-| QM-06 L1-QM-02, không ML | −1,23 | +0,30 | −0,47 | +2,12 | +1,29 | −0,60 | +0,24 |
-| QM-06 L1-QM-02, có ML | 0,00 | −0,31 | −0,63 | +1,35 | −0,56 | −0,78 | −0,16 |
+| QM-02-basket | −1,25 | −0,09 | −0,23 | +2,18 | +0,80 | −1,14 | +0,05 |
+| EW-1/3 | +1,59 | −0,53 | −0,46 | +0,97 | −0,02 | +0,73 | +0,38 |
+| QM-06-RP-only | −0,50 | +0,04 | −0,50 | +1,86 | +0,54 | +0,02 | **+0,24** |
+| QM-06 L1-QM-01, không ML | −0,14 | +0,60 | +0,71 | +1,57 | −0,16 | −1,61 | +0,16 |
+| QM-06 L1-QM-01, có ML | 0,00 | −0,19 | −0,03 | +1,21 | +0,53 | −1,09 | +0,07 |
+| QM-06 L1-QM-02, không ML | −1,18 | −0,10 | −0,17 | +1,97 | +0,95 | −1,67 | −0,03 |
+| QM-06 L1-QM-02, có ML | 0,00 | −1,20 | −0,39 | +1,15 | −0,80 | −1,85 | −0,52 |
 
-Ở phí 2x, WF Sharpe trung bình: QM-02-basket **0,14** vs EW **0,40**
-(2021: −1,56 vs +0,98; 2022: +0,25 vs −0,74; 2023: −0,51 vs +0,94;
-2024: +1,85 vs +1,70; 2025: +0,97 vs +0,28; 2026: −0,13 vs −0,77) —
-rổ QM-02 chỉ thắng EW 3/6 năm và thua xa về trung bình → **bị loại**.
+Ở phí 2x, WF Sharpe trung bình: QM-02-basket **−0,00** vs EW **0,35**
+(2021: −1,29 vs +1,51; 2022: −0,17 vs −0,64; 2023: −0,16 vs −0,21;
+2024: +2,11 vs +0,88; 2025: +0,73 vs −0,09; 2026: −1,23 vs +0,66) —
+rổ QM-02 thắng EW 4/6 năm nhưng thua về trung bình → **bị loại**.
 
 ### 4c. Rổ có tốt hơn bản 1 tài sản không? — Không, trừ Risk Parity
 
 - **QM-02 rổ tệ hơn QM-02 vàng đơn tài sản trên mọi chỉ số quan trọng:**
-  return +11,26% so với +15,52%; Sharpe 0,19 so với 0,61; MaxDD
-  −33,95% so với −8,24%; kill switch 44 lần so với 1 lần. Rổ giữ vị thế
-  gần như liên tục (129 lệnh "tái cân bằng", giữ trung bình 62,6 ngày)
-  nên không có khả năng "đứng ngoài" như bản đơn tài sản — và trong
-  stress test bear BTC 2021–2022, rổ lỗ **−21,14%** trong khi từng
-  phương pháp đơn tài sản chỉ lỗ −0,1% đến −1,3% (xem §9). Đa dạng hoá
-  ở đây làm tăng rủi ro chứ không giảm.
-- **Risk Parity là ngoại lệ:** RP-only +74,70% (Sharpe 0,72) và
-  L1-QM-01-noML +78,15% (Sharpe 0,66) vượt mọi phương pháp đơn tài sản
-  về return tuyệt đối — nhưng MaxDD −21,34% / −29,70% sâu gấp 4–7 lần
-  các phương pháp đơn tài sản, và paper 30 ngày lỗ −12,78% / −14,51%.
+  return +8,60% so với +15,52%; Sharpe 0,18 so với 0,61; MaxDD
+  −21,59% so với −8,24%; kill switch 23 lần so với 1 lần. Rổ giữ vị thế
+  73 lệnh, giữ trung bình 65,3 ngày — và trong stress test bear BTC
+  2021–2022, rổ lỗ **−16,81%** trong khi từng phương pháp đơn tài sản
+  chỉ lỗ −0,1% đến −1,3% (xem §9). Đa dạng hoá ở đây làm tăng rủi ro
+  chứ không giảm. (Số v3 cũ: +11,26%, MaxDD −33,95%, 44 lần kill
+  switch, bear BTC −21,14% — bản sửa làm MaxDD nông hơn nhưng return
+  cũng thấp hơn.)
+- **Risk Parity là ngoại lệ:** RP-only +59,56% (Sharpe 0,68) và
+  L1-QM-01-noML +41,19% (Sharpe 0,49) vượt mọi phương pháp đơn tài sản
+  về return tuyệt đối — nhưng MaxDD −18,38% / −19,09% sâu gấp 4–7 lần
+  các phương pháp đơn tài sản, và paper 30 ngày lỗ −9,26% / −4,37%.
   Đây là đánh đổi return/rủi ro, không phải "tốt hơn" tuyệt đối.
-- **Lớp ML làm hỏng rổ:** có ML luôn kém hơn không ML (toàn kỳ và WF),
-  ở cả hai lựa chọn lớp 1. Lớp 1 = QM-01 tốt hơn hẳn lớp 1 = QM-02
-  (+78,15% vs +16,09% ở bản không ML).
-- **Test dữ liệu ngẫu nhiên QM-02:** vượt EW trên 6/20 chuỗi (ngưỡng
+- **Lớp ML vẫn kém hơn không ML về WF ở cả hai lớp 1, và về toàn kỳ ở
+  lớp 1 = QM-02** (−6,34% so với +12,16%); nhưng ở lớp 1 = QM-01,
+  toàn kỳ 1x có ML (+40,35%, Sharpe 0,54) gần ngang không ML (+41,19%,
+  Sharpe 0,49) — khoảng cách v3 (+78,15% vs +35,36%) đã thu hẹp mạnh
+  vì bản không ML mất nhiều hơn sau khi sửa kill switch (ít thời gian
+  trong thị trường hơn). Kết luận loại ML ở cấp rổ vẫn giữ, nhưng giờ
+  dựa chủ yếu vào WF và lớp 1 = QM-02, không còn áp đảo như v3.
+- **Test dữ liệu ngẫu nhiên QM-02:** vượt EW trên 5/20 chuỗi (ngưỡng
   khai tử > 15) — không có dấu hiệu code lỗi; rổ QM-02 yếu là yếu thật,
   không phải bug.
 - **Vốn tối thiểu danh mục (lưới thô):** QM-02 rổ và QM-06 RP-only đều
@@ -399,10 +429,18 @@ QM-01 và QM-06 cũng trùng WF ở nhiều năm vì ML ít khi lọc được l
 - **Dầu/BTC OOS 2026 khá hơn nhưng mẫu quá nhỏ** (2–7 lệnh): QM-03 dầu
   +4,37% là điểm sáng duy nhất có Sharpe > 1; QM-06 dầu 2/2 thắng
   (+0,70%) cũng chỉ là 2 lệnh.
-- Rổ OOS 2026 (từ portfolio WF-2026, phí 1x): QM-02-basket +3,34%
-  (Sharpe 0,27, 37 lệnh), RP-only −15,53% (Sharpe −1,00, 54 lệnh),
-  L1-QM-01-ML −11,63%, L1-QM-01-noML −21,87% — **rổ lỗ nặng trong năm
-  2026** trong khi các phương pháp đơn tài sản chỉ lỗ −0,01% đến −1,30%.
+- Rổ OOS 2026 (từ portfolio WF-2026, phí 1x, số mới sau khi sửa kill
+  switch): QM-02-basket **−16,68%** (Sharpe −1,14, 19 lệnh), RP-only
+  −0,73% (Sharpe 0,02, 30 lệnh), L1-QM-01-ML −12,44%, L1-QM-01-noML
+  −18,61%, EW-1/3 **+10,65%** (Sharpe 0,73, 27 lệnh). **OOS rổ đảo
+  chiều mạnh so với v3** (QM-02-basket từ +3,34% thành −16,68%; EW từ
+  −13,82% thành +10,65%; RP-only từ −15,53% còn −0,73%) — vì bản sửa đổi
+  hẳn mẫu vào/ra: rổ vào lại vàng ở mỗi kỳ tái cân bằng tháng rồi bị
+  đóng trong đợt vàng rơi từ đỉnh tháng 1, trong khi bản cũ vào lại
+  hàng ngày nên bắt được các nhịp hồi khác nhau. OOS 1 năm của rổ rất
+  nhạy với thời điểm vào/ra — không dùng một năm OOS để kết luận về bản
+  sửa; bằng chứng chính của bản sửa là MaxDD toàn kỳ nông hơn (§4a) và
+  paper 30 ngày (§12).
 
 ## 7. Độ nhạy
 
@@ -535,16 +573,18 @@ xác minh nữa — research-v3 §6.4 đã đo lại và chốt các cửa sổ 
 | Vàng 09/10 → 25/11/2026 (34 nến) | Close 4.216,3 → Low 3.425,2 | −18,76% | −15,00% | **Tất cả 0 lệnh, 0,00%** (đã kiểm chứng: không lệnh nào chồng lên cửa sổ) |
 | Dầu 08/06 → 26/09/2022 (76 nến) | Close 122,11 → Low 76,25 | −37,56% | −35,96% | QM-01 −0,87% (4), QM-02 −1,11% (5), QM-03 −0,30% (1), QM-04 −0,14% (1), QM-06 −0,87% (4) |
 | Dầu 18/05 → 02/07/2026 (32 nến) | Close 108,66 → Low 67,04 | −38,30% | −35,20% | QM-01 −0,41% (3), QM-02 −0,50% (4), QM-03 0,00% (0), QM-04 −0,03% (2), QM-06 −0,27% (2) |
-| BTC 08/11/2021 → 21/11/2022 (379 nến) | Close 67.566,83 → Low 15.599,05 | −76,91% | −75,08% | QM-01 −1,30% (8), QM-02 −0,91% (6), QM-03 −0,50% (3), QM-04 −0,12% (2), QM-06 0,00% (0). **Rổ: QM-02-basket −21,14% (17 lệnh), RP-only +1,04% (34), EW-1/3 −23,76% (89)** |
+| BTC 08/11/2021 → 21/11/2022 (379 nến) | Close 67.566,83 → Low 15.599,05 | −76,91% | −75,08% | QM-01 −1,30% (8), QM-02 −0,91% (6), QM-03 −0,50% (3), QM-04 −0,12% (2), QM-06 0,00% (0). **Rổ: QM-02-basket −16,81% (14 lệnh), RP-only +1,34% (24), EW-1/3 −14,22% (36)** |
 | BTC 06/10/2025 → 01/07/2026 (269 nến) | Close 124.752,53 → Low 57.747,77 | −53,71% | −51,42% | QM-01 −1,31% (5), QM-02 −1,69% (7), QM-03 −0,79% (3), QM-04 −0,22% (2), QM-06 −1,30% (4) |
 
 - **Phương pháp đơn tài sản bảo vệ vốn rất tốt trong mọi đợt giảm:**
   lỗ tối đa −1,69% (QM-02 BTC 2025–2026) so với mua-giữ −15% đến −75%.
   Đây là điểm mạnh duy nhất nhất quán của hệ thống.
-- **Ngoại lệ: rổ QM-02 trong bear BTC 2021–2022 lỗ −21,14%** — vì rổ
-  luôn nắm giữ (tái cân bằng hàng tháng vào tài sản momentum còn dương
-  nhưng giá vẫn rơi) và kill switch đóng rồi vào lại. RP-only thì lãi
-  nhẹ +1,04% cùng cửa sổ (nhờ phân bổ rủi ro và đứng ngoài một phần).
+- **Ngoại lệ: rổ QM-02 trong bear BTC 2021–2022 lỗ −16,81%** (v3:
+  −21,14%) — vì rổ tái cân bằng hàng tháng vào tài sản momentum còn
+  dương nhưng giá vẫn rơi; sau khi sửa kill switch, rổ đứng ngoài tới
+  kỳ tái cân bằng sau nên lỗ ít hơn và MaxDD nông hơn (−17,20% so với
+  −23,90%). RP-only thì lãi nhẹ +1,34% cùng cửa sổ (nhờ phân bổ rủi ro
+  và đứng ngoài một phần).
 - QM-04 "sụt sâu khi thị trường sập"? Không: QM-04 lỗ tối đa −0,22%
   trong mọi cửa sổ stress (giữ ≤ 5 phiên, time stop hoạt động). Điều
   kiện khai tử thứ hai của QM-04 không chạm ở bất kỳ thị trường nào —
@@ -593,7 +633,7 @@ Nhận xét:
   thấp — vì QM-02 vàng giữ vị thế trung bình ~66–95 ngày/lệnh, mỗi đêm
   long vàng bị trừ ~50–63 USD/lot. Đây là chi phí lớn nhất của chiến
   lược giữ theo tháng, đúng như research-v3 §7 cảnh báo. Kết luận "QM-02
-  rổ bị loại" càng vững hơn khi cộng swap (rổ + swap-mid: −14,13%).
+  rổ bị loại" càng vững hơn khi cộng swap (rổ + swap-mid: −14,42%).
 - **QM-01/QM-06 vàng mất ~9–10 điểm %** khi cộng swap (giữ dài ngày);
   QM-03 mất ~6 điểm % (giữ ~26–30 ngày/lệnh); QM-04 gần như không bị
   ảnh hưởng (giữ ≤ 5 phiên).
@@ -666,25 +706,28 @@ Nguồn: `reports/paper_summary.json` (17 mục) + `reports/paper_*.json`.
 | QM-03 | BTCUSD | 0 | 0,00% | — |
 | QM-06 | BTCUSD | 0 | 0,00% | — |
 | QM-05 | USOIL-UKOIL | 0 | 0,00% | Không có tín hiệu \|z\| > 2 |
-| **QM-02-basket** | **BASKET** | **5** | **−19,50%** | Toàn bộ là dầu; 4/5 lệnh thoát bằng kill switch |
-| **QM-06-RP-only** | **BASKET** | **9** | **−12,78%** | Vào lại sau kill switch trong đợt giảm |
-| **QM-06 L1-QM-01-noML** | **BASKET** | **8** | **−14,51%** | Như trên |
+| **QM-02-basket** | **BASKET** | **1** | **−6,14%** | Chỉ dầu; vào 02/11, kill switch đóng 03/11, bị chặn vào lại tới kỳ tái cân bằng sau (ngoài cửa sổ) |
+| **QM-06-RP-only** | **BASKET** | **3** | **−9,26%** | Vào cả 3 mã 02/11, kill switch đóng 17/11, không vào lại trong cửa sổ |
+| **QM-06 L1-QM-01-noML** | **BASKET** | **2** | **−4,37%** | Vào dầu + BTC 02/11, kill switch đóng 03/11, không vào lại |
+
+> Số v3 cũ để đối chiếu: QM-02-basket 5 lệnh, −19,50%; RP-only 9 lệnh,
+> −12,78%; L1-QM-01-noML 8 lệnh, −14,51%.
 
 - Vàng đứng ngoài là hành vi đúng (đang điều chỉnh −18,76% từ
   09/10) — không phải do thiếu vốn.
-- **Rổ lỗ nặng là phát hiện quan trọng nhất của paper-trading v3:**
-  trong 30 ngày, dầu WTI rơi từ ~102 USD xuống ~80 USD. QM-02 rổ vào
-  dầu ngày 02/11 @ 102,39, bị kill switch đóng ngày 03/11 @ 96,30
-  (−6.137,76 USD); **vào lại** ngày 04/11 @ 96,81, lại bị đóng ngày
-  05/11 @ 88,05 (−8.667,56 USD); vào lại ngày 06/11 @ 91,20, đóng ngày
-  10/11 (−2.310,54 USD); vào lại ngày 11/11 @ 86,43, đóng ngày 24/11
-  (−2.987,42 USD). Tổng −19,50% trong 30 ngày. Engine rổ tái cân bằng
-  định kỳ nên **vào lại ngay sau khi kill switch vừa đóng vị thế** —
-  phanh −2%/ngày không ngăn được việc vào lại hôm sau. Đây là **lỗi
-  thiết kế cần sửa** (kill switch phải cấm vào lại tới kỳ tái cân bằng
-  tiếp theo, hoặc tới khi tín hiệu đổi chiều), không phải lỗi dữ liệu.
-  RP-only và L1-QM-01-noML có cùng hành vi (9 và 8 lệnh, −12,78% và
-  −14,51%).
+- **Rổ lỗ ít hơn hẳn sau khi sửa kill switch (v3.1) — đây là bằng
+  chứng trực tiếp bản sửa hoạt động:** trong 30 ngày, dầu WTI rơi từ
+  ~102 USD xuống ~80 USD. QM-02 rổ vào dầu ngày 02/11 @ 102,39, bị
+  kill switch đóng ngày 03/11 @ 96,30 (−6.137,76 USD) — rồi **đứng
+  ngoài tới hết cửa sổ** vì kỳ tái cân bằng tiếp theo (30/11) nằm ngoài
+  30 ngày: chỉ 1 lệnh, −6,14% (v3: vào–bị đóng–vào lại 4 lần, −19,50%).
+  RP-only vào cả 3 mã ngày 02/11, bị kill switch đóng ngày 17/11
+  (−9.262 USD gộp 3 mã), không vào lại: 3 lệnh, −9,26% (v3: 9 lệnh,
+  −12,78%). L1-QM-01-noML vào dầu + BTC ngày 02/11, đóng ngày 03/11:
+  2 lệnh, −4,37% (v3: 8 lệnh, −14,51%). **Rổ vẫn lỗ trong đợt giảm
+  (vào đúng đỉnh đợt rơi), nhưng không còn chảy máu do vào lại liên
+  tục** — tổng lỗ rổ giảm từ −19,50%/−12,78%/−14,51% xuống
+  −6,14%/−9,26%/−4,37%.
 
 ## 13. Kiểm chứng tay 1 giao dịch trên thị trường mới
 
@@ -777,15 +820,16 @@ thứ tự sau, ngày 29/11/2026:
   WTI/Brent); nhật ký lệnh 30 ngày; cảnh báo (drawdown vượt −10%, OOS
   2026 âm, momentum crash). Mở bằng trình duyệt:
   `file://.../dashboard/dashboard.html`.
-- Dashboard phản ánh đúng paper-trading §12, kể cả các lệnh rổ lỗ nặng
-  (−19,50% QM-02 rổ) — không giấu kết quả xấu.
+- Dashboard phản ánh đúng paper-trading §12, kể cả các lệnh rổ lỗ
+  (−6,14% QM-02 rổ sau khi sửa kill switch; v3: −19,50%) — không giấu
+  kết quả xấu.
 
 ## 16. Kiểm thử đã chạy
 
-### Unit test: 76/76 pass (7 cảnh báo FutureWarning của statsmodels, đã có từ v2)
+### Unit test: 77/77 pass (7 cảnh báo FutureWarning của statsmodels, đã có từ v2)
 
 ```
-.venv/bin/python -m pytest tests/ -q   # 76 passed
+.venv/bin/python -m pytest tests/ -q   # 77 passed
 ```
 
 - 40 test cũ giữ nguyên (indicator, lot, kill switch, không look-ahead,
@@ -801,11 +845,16 @@ thứ tự sau, ngày 29/11/2026:
     thứ tự ngưỡng vốn 2026 (dầu < BTC < vàng); vốn cent chia đúng 100
     lần + số giải tích 353,52/411,22 USD; bảng phí QM-04 khớp điều kiện
     khai tử; backtest chạy được trên cả 3 thị trường.
-  - `tests/test_portfolio.py` (6): trọng số rổ QM-02 tổng = 1 hoặc 0,
+  - `tests/test_portfolio.py` (7): trọng số rổ QM-02 tổng = 1 hoặc 0,
     vàng được chia nhiều hơn BTC khi cùng momentum dương; benchmark
     chia đều 1/3; Ledoit-Wolf cho ma trận hiệp phương sai hợp lệ;
     Risk Parity đóng góp rủi ro đúng 1/3 mỗi tài sản (sai lệch < 1 điểm
-    %); trường hợp không tương quan cho ra equal weight.
+    %); trường hợp không tương quan cho ra equal weight; **mới ở v3.1:
+    kill switch rổ chặn vào lại tới ngày quyết định tiếp theo** (kịch
+    bản giả lập dầu rơi 10%: kill switch đếm đúng 1 lần, đóng đúng 2 vị
+    thế ngày 13/02, không lệnh mở mới nào 14/02–28/02 kể cả ngày trọng
+    số đổi do lớp 1, mở lại đúng ngày 01/03 — test này FAIL với code
+    cũ, đã kiểm chứng bằng cách tạm khôi phục logic cũ).
   - `tests/test_swap.py` (7): swap vàng mid −58 USD/lot/đêm, ×3 thứ Tư;
     swap dầu long dương +3,04 (×3 thứ Sáu); swap theo lot; swap BTC theo
     % notional (giả định); công thức phí suy ra từ spread.
@@ -829,17 +878,22 @@ thứ tự sau, ngày 29/11/2026:
 3. **Contract size dầu/BTC/ETH chưa xác minh bằng MT5** — nhầm 100 vs
    1.000 thùng/lot làm cỡ lệnh sai gấp 10 lần.
 4. **Mẫu lệnh vẫn nhỏ** (8–48 lệnh/phương pháp/thị trường/6 năm; rổ
-   116–382 lệnh nhưng là lệnh tái cân bằng, không độc lập). Mọi chỉ số
+   73–180 lệnh nhưng là lệnh tái cân bằng, không độc lập). Mọi chỉ số
    Sharpe/WF/Monte Carlo chỉ mang tính tham khảo; OOS 2026 chỉ có
    2–7 lệnh/phương pháp/thị trường.
-5. **OOS 2026 vàng âm toàn bộ; rổ lỗ nặng trong OOS 2026 và paper
-   30 ngày.** Không phương pháp nào đủ bằng chứng để giao dịch tiền
-   thật, kể cả ở dạng demo nâng cao.
-6. **Engine rổ vào lại ngay sau kill switch** (§12) — phanh −2%/ngày
-   không ngăn được việc vào lại hôm sau trong đợt giảm; cần sửa thiết
-   kế trước khi dùng rổ để theo dõi tiếp.
-7. **QM-06 rổ tốt nhất (RP-only) vẫn có MaxDD −21,34%** và paper
-   −12,78%/30 ngày — return cao đi kèm drawdown sâu.
+5. **OOS 2026 vàng âm toàn bộ; rổ OOS 2026 đảo chiều mạnh sau khi sửa
+   kill switch** (QM-02-basket −16,68%, EW +10,65% — xem §6b). Không
+   phương pháp nào đủ bằng chứng để giao dịch tiền thật, kể cả ở dạng
+   demo nâng cao.
+6. **Engine rổ vào lại sau kill switch — ĐÃ SỬA ở v3.1** (§12): kill
+   switch giờ cấm vào lại tới ngày quyết định (tái cân bằng) tiếp theo
+   (`ks_blocked` trong `src/portfolio.py`, test mới chứng minh). Paper
+   30 ngày rổ giảm từ −19,50%/−12,78%/−14,51% xuống
+   −6,14%/−9,26%/−4,37%; MaxDD toàn kỳ rổ nông hơn rõ rệt (QM-02-basket
+   −33,95% → −21,59%). Nhưng OOS 2026 của QM-02-basket xấu đi
+   (+3,34% → −16,68%) — OOS 1 năm rất nhạy với mẫu vào/ra, xem §6b.
+7. **QM-06 rổ tốt nhất (RP-only) vẫn có MaxDD −18,38%** và paper
+   −9,26%/30 ngày — return cao đi kèm drawdown sâu.
 8. **Tương quan giữa các phương pháp vẫn cao:** QM-01/QM-06 tương quan
    0,96 trên vàng, 0,74 trên dầu, 0,32 trên BTC; QM-01/QM-03 tương quan
    0,73/0,63/0,48. Chỉ QM-04 tương quan thấp (0,09–0,33) — nhưng QM-04
@@ -852,17 +906,31 @@ thứ tự sau, ngày 29/11/2026:
 |---|---|---|---|---|
 | 1 | Dữ liệu GC=F là proxy, không phải spot; có nhảy rollover | **CHƯA khắc phục** | 0 — không lấy được spot MT5 (§14); chỉ xác minh thêm: BTC/ETH đã là spot, không có nến lỗi, tải lại không có nến mới | Cần agent có trình duyệt live hoặc Nguyễn tự xuất CSV MT5; sau đó chạy lại toàn bộ trên spot và đối chiếu |
 | 2 | Swap chưa mô hình hoá | **Khắc phục được phần lớn** | Engine đã tính swap mỗi đêm (×3 thứ Tư/T6) + 3 kịch bản low/mid/high cho cả 3 thị trường; đo được tác động: QM-02 vàng đảo dấu (+15,52% → −5,95% ở mid), QM-01 vàng −10 điểm %, dầu ít ảnh hưởng nhờ swap long dương | Swap/spread vẫn là giả định kịch bản (nguồn thứ cấp, thay đổi hàng ngày); spread theo giờ chưa đo được (cần dữ liệu tick/M1 MT5) |
-| 3 | QM-02/QM-06 bản 1 tài sản không tương đương bản gốc | **Khắc phục hoàn toàn** | Rổ 3 tài sản đã chạy đầy đủ + benchmark gốc (EW 1/3, RP-only, ablation ML cả hai lớp 1); kết luận v2 về QM-02/QM-06 được viết lại từ số rổ | Kết luận mới: QM-02 rổ bị loại; lớp ML bị loại ở cấp rổ — không còn "chưa rõ" như v2 |
-| 4 | Mẫu lệnh quá nhỏ (5–21 lệnh) | **Khắc phục một phần** | Mở rộng ngang: 15 bảng phương pháp × thị trường (8–48 lệnh mỗi bảng) + rổ (116–382 lệnh tái cân bằng) + 3 cặp QM-05; MC cho cả 15 bảng | Mẫu OOS vẫn nhỏ (2–7 lệnh); lệnh rổ không độc lập hoàn toàn (tương quan thị trường); khung H4 chưa làm (có thể tăng số lệnh nhưng tăng phí/nhiễu) |
-| 5 | OOS 2026 âm toàn bộ | **Không "sửa" — đo đầy đủ hơn, báo cáo trung thực** | OOS mở rộng lên 3 thị trường + rổ: vàng vẫn âm toàn bộ, dầu/BTC có điểm sáng (QM-03 dầu +4,37%) nhưng mẫu nhỏ; rổ OOS lỗ nặng (RP-only −15,53%) | OOS vẫn chỉ 1 năm (tới 27–28/11/2026); cần thêm dữ liệu 2027 để có OOS 2 năm; tuyệt đối không chỉnh tham số cho OOS đẹp lên |
-| 6 | QM-06 chỉ 8 lệnh | **Khắc phục một phần** | Bản rổ cho ML nhiều tín hiệu hơn (200–214 lệnh tái cân bằng, WF 6 năm); ablation test riêng từng biến thể; kết luận ML bị loại ở cấp rổ dựa trên mẫu lớn hơn | ML đơn tài sản trên vàng vẫn chỉ 8 lệnh; accuracy ML trên dữ liệu thật vẫn chỉ nhỉnh hơn ngẫu nhiên |
+| 3 | QM-02/QM-06 bản 1 tài sản không tương đương bản gốc | **Khắc phục hoàn toàn** | Rổ 3 tài sản đã chạy đầy đủ + benchmark gốc (EW 1/3, RP-only, ablation ML cả hai lớp 1); kết luận v2 về QM-02/QM-06 được viết lại từ số rổ (cập nhật v3.1: QM-02 rổ +8,60% S0,18 **BỊ LOẠI** — thua EW-1/3 +82,61% S0,68, WF 2x TB −0,00 < EW 0,35; RP-only +59,56% S0,68; L1-QM-01-noML +41,19% S0,49, L1-QM-01-ML +40,35% S0,54 → lớp ML vẫn bị loại ở cấp rổ vì WF kém hơn, nhưng khoảng cách toàn kỳ đã thu hẹp mạnh) | Kết luận mới: QM-02 rổ bị loại; lớp ML bị loại ở cấp rổ — không còn "chưa rõ" như v2 |
+| 4 | Mẫu lệnh quá nhỏ (5–21 lệnh) | **Khắc phục một phần** | Mở rộng ngang: 15 bảng phương pháp × thị trường (8–48 lệnh mỗi bảng) + rổ (73–180 lệnh tái cân bằng sau khi sửa kill switch) + 3 cặp QM-05; MC cho cả 15 bảng | Mẫu OOS vẫn nhỏ (2–7 lệnh); lệnh rổ không độc lập hoàn toàn (tương quan thị trường); khung H4 chưa làm (có thể tăng số lệnh nhưng tăng phí/nhiễu) |
+| 5 | OOS 2026 âm toàn bộ | **Không "sửa" — đo đầy đủ hơn, báo cáo trung thực** | OOS mở rộng lên 3 thị trường + rổ: vàng vẫn âm toàn bộ, dầu/BTC có điểm sáng (QM-03 dầu +4,37%) nhưng mẫu nhỏ; rổ OOS đảo chiều mạnh sau khi sửa kill switch v3.1 (QM-02-basket −16,68%, RP-only −0,73%, EW +10,65% — xem §6b) | OOS vẫn chỉ 1 năm (tới 27–28/11/2026); cần thêm dữ liệu 2027 để có OOS 2 năm; tuyệt đối không chỉnh tham số cho OOS đẹp lên |
+| 6 | QM-06 chỉ 8 lệnh | **Khắc phục một phần** | Bản rổ cho ML nhiều tín hiệu hơn (126–133 lệnh tái cân bằng sau khi sửa kill switch, WF 6 năm); ablation test riêng từng biến thể; kết luận ML bị loại ở cấp rổ dựa trên WF (có ML +40,35% S0,54, WF TB 0,07 vs không ML +41,19% S0,49, WF TB 0,16 — khoảng cách toàn kỳ đã thu hẹp mạnh so với v3) | ML đơn tài sản trên vàng vẫn chỉ 8 lệnh; accuracy ML trên dữ liệu thật vẫn chỉ nhỉnh hơn ngẫu nhiên |
 | 7 | Các phương pháp trùng lệnh, đa dạng hoá gần như không có | **Khắc phục một phần** | Đã đo ma trận tương quan lợi suất ngày theo từng thị trường (QM-01/QM-06: 0,96 vàng → 0,32 BTC); rổ tạo đa dạng hoá thật về tài sản nhưng QM-02 rổ lại tương quan cao với EW trong khủng hoảng | QM-01 và QM-06 (lớp 1 = QM-01) vẫn tương quan cao theo thiết kế; tương quan khủng hoảng có thể vọt 0,8–0,9 đúng lúc cần đa dạng hoá nhất |
+
+**Bổ sung v3.1 — lỗi engine rổ vào lại sau kill switch: ĐÃ SỬA.** Lỗi này
+không nằm trong 7 giới hạn gốc của v2 (phát hiện trong lúc chạy
+paper-trading v3, REPORT §12): kill switch chỉ cấm vào lại 1 phiên rồi
+cho vào lại ngay, làm rổ lỗ −19,50% trong paper 30 ngày. Cách sửa: cờ
+`ks_blocked` trong `src/portfolio.py` — sau khi kill switch đóng vị thế,
+chặn toàn bộ khối giao dịch tới ngày quyết định (tái cân bằng) tiếp
+theo, kể cả khi trọng số hiệu dụng đổi do lớp 1/ML; test mới
+`test_kill_switch_blocks_reentry_until_next_decision_day` chứng minh
+(kịch bản giả lập, FAIL với code cũ). Kết quả sau sửa: số lệnh rổ giảm
+~40%, số lần kill switch giảm ~50%, MaxDD toàn kỳ nông hơn rõ rệt
+(QM-02-basket −33,95% → −21,59%), paper 30 ngày −19,50%/−12,78%/−14,51%
+xuống −6,14%/−9,26%/−4,37%; nhưng OOS 2026 của QM-02-basket xấu đi
+(+3,34% → −16,68%) — OOS 1 năm rất nhạy với mẫu vào/ra, xem §6b.
 
 ## 18. Cách chạy lại và cấu trúc dự án
 
 ```bash
 cd ~/workspace/ai-trading-bot
-.venv/bin/python -m pytest tests/ -q                      # unit test (76 test)
+.venv/bin/python -m pytest tests/ -q                      # unit test (77 test)
 .venv/bin/python -m scripts.download_data                 # tải 6 mã -> data/ (đã đủ, không có nến mới 29/11)
 .venv/bin/python -m scripts.run_backtest                  # backtest đơn tài sản (219 dòng, vốn 10.000 USD)
 .venv/bin/python -m scripts.run_analysis                  # phân tích toàn diện A-L (quét vốn, ngưỡng vốn, WF, OOS, độ nhạy, MC, stress, swap, cent)
@@ -914,6 +982,6 @@ ai-trading-bot/
 ├── dashboard/
 │   ├── dashboard.html        # NEW v3: trang theo dõi paper-trading
 │   └── README.md
-├── tests/                    # 76 unit test (test_eliminated viết lại + 4 file mới)
+├── tests/                    # 77 unit test (test_eliminated viết lại + 4 file mới)
 └── reports/                  # xem bảng trên
 ```

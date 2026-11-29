@@ -14,8 +14,10 @@ Engine danh mục (run_portfolio_backtest):
 - Mỗi tài sản làm tròn xuống 0,01 lot theo contract_size riêng; tổng phơi
   nhiễm tối đa 100% vốn; phí tính trên phần notional GIAO DỊCH (chênh lệch
   đơn vị), không tính trên toàn bộ vị thế khi tái cân bằng nhẹ.
-- Kill switch -2%/ngày (đóng toàn bộ ở phiên mở cửa sau, cấm mở mới 1
-  phiên); giảm 50% quy mô khi drawdown -10% (QM-02/QM-06).
+- Kill switch -2%/ngày: đóng toàn bộ ở phiên mở cửa sau, CẤM VÀO LẠI
+  tới ngày quyết định (tái cân bằng) tiếp theo; giảm 50% quy mô khi
+  drawdown -10% (QM-02/QM-06). (Trước v3.1: chỉ cấm 1 phiên rồi vào lại
+  ngay — lỗi thiết kế, xem run_portfolio_backtest.)
 - Swap (tuỳ chọn, theo kịch bản src/swap.py): trừ/cộng vào tiền mặt mỗi
   đêm giữ vị thế, x3 vào ngày quy định.
 - Lệnh được ghi theo từng tài sản: vào khi đơn vị 0 -> dương, ra khi về 0,
@@ -252,9 +254,12 @@ def run_portfolio_backtest(aligned: dict[str, pd.DataFrame],
     # Ngày quyết định (có giá trị trong `weights`) được shift(1): giao
     # dịch ở giá mở cửa phiên sau ngày quyết định. Engine chỉ giao dịch
     # vào (a) ngày sau một ngày quyết định (tái cân bằng định kỳ — kể cả
-    # khi trọng số không đổi, để khôi phục tỉ trọng đã trôi theo giá và
-    # để vào lại sau khi kill switch đóng vị thế), hoặc (b) ngày trọng số
-    # hiệu dụng thay đổi (lớp 1 / ML bật-tắt một tài sản, halve bật/tắt).
+    # khi trọng số không đổi, để khôi phục tỉ trọng đã trôi theo giá; đây
+    # cũng là ngày duy nhất được vào lại sau kill switch), hoặc (b) ngày
+    # trọng số hiệu dụng thay đổi (lớp 1 / ML bật-tắt một tài sản, halve
+    # bật/tắt). Kill switch KHÔNG cho vào lại ở (b): sau khi đóng vị thế,
+    # cờ ks_blocked chặn toàn bộ khối giao dịch tới ngày quyết định tiếp
+    # theo, kể cả khi trọng số hiệu dụng đổi.
     target = weights.ffill().fillna(0.0)
     decided = weights.notna().any(axis=1)
     exec_target = target.shift(1).fillna(0.0)
@@ -289,9 +294,12 @@ def run_portfolio_backtest(aligned: dict[str, pd.DataFrame],
     prev_eff_w = None  # trọng số hiệu dụng phiên trước (để chỉ giao dịch
     # khi trọng số mục tiêu THAY ĐỔI — tái cân bằng theo tháng, không giao
     # dịch mỗi ngày chỉ vì vốn MTM nhích lên/xuống)
-    ks_closed = False  # True khi kill switch vừa đóng toàn bộ: vào lại ở
-    # trọng số mục tiêu ngay sau ngày bị cấm (cấm 1 phiên như engine đơn
-    # tài sản v2), thay vì chờ tới kỳ tái cân bằng tháng sau.
+    ks_blocked = False  # True sau khi kill switch đóng toàn bộ vị thế:
+    # CẤM VÀO LẠI cho tới ngày quyết định (tái cân bằng) tiếp theo, kể cả
+    # khi trọng số hiệu dụng đổi do lớp 1/ML. Trước đây cờ ks_closed cho
+    # vào lại ngay sau 1 phiên bị cấm — lỗi thiết kế (REPORT v3 §12):
+    # trong đợt giảm, rổ vào–bị đóng–vào lại liên tục (paper 30 ngày:
+    # QM-02 rổ −19,50%).
 
     for i, date in enumerate(index):
         # --- trọng số hiệu dụng hôm nay (sau halve khi drawdown -10%) ---
@@ -301,10 +309,14 @@ def run_portfolio_backtest(aligned: dict[str, pd.DataFrame],
         weights_changed = (prev_eff_w is None
                            or not np.allclose(eff_w.values,
                                               prev_eff_w.values, atol=1e-9))
-        # --- vào/ra ở giá mở cửa: ngày sau quyết định, trọng số đổi, hoặc
-        # vào lại sau khi kill switch đóng (cấm 1 phiên) ---
-        if i > blocked_until_idx and (bool(exec_decided.iloc[i])
-                                      or weights_changed or ks_closed):
+        # --- ngày quyết định gỡ cờ chặn kill switch: kỳ tái cân bằng đó
+        # được giao dịch bình thường (vào lại sau kill switch chỉ ở đây)
+        if bool(exec_decided.iloc[i]):
+            ks_blocked = False
+        # --- vào/ra ở giá mở cửa: ngày sau quyết định hoặc trọng số đổi,
+        # và KHÔNG bị chặn bởi kill switch ---
+        if (i > blocked_until_idx and not ks_blocked
+                and (bool(exec_decided.iloc[i]) or weights_changed)):
             for m in markets:
                 row = aligned[m].iloc[i]
                 target_notional = float(eff_w[m]) * equity
@@ -355,7 +367,6 @@ def run_portfolio_backtest(aligned: dict[str, pd.DataFrame],
                     cur["entry_fee"] -= entry_fee_part
                     if cur["units"] <= step / 2:
                         positions[m] = None
-            ks_closed = False  # đã vào lại xong (hoặc không còn gì để vào)
         # --- kill switch đã chạm hôm trước: đóng toàn bộ ở giá mở cửa
         if 0 <= blocked_until_idx == i:
             for m in markets:
@@ -379,7 +390,8 @@ def run_portfolio_backtest(aligned: dict[str, pd.DataFrame],
                     "hold_days": int((date - cur["entry_date"]).days),
                 })
                 positions[m] = None
-            ks_closed = True
+            # Chặn vào lại tới ngày quyết định (tái cân bằng) tiếp theo.
+            ks_blocked = True
 
         # --- chốt vốn cuối phiên + swap qua đêm
         mtm = 0.0

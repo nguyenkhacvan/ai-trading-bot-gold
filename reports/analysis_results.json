@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T23:45:48.733232+00:00",
+  "generated_at": "2026-11-29T01:30:30.447250+00:00",
   "data": {
     "XAUUSD": {
       "start": "2021-01-04",
@@ -14144,10 +14144,10 @@
         "market": "BASKET",
         "start": "2021-11-08",
         "end": "2022-11-21",
-        "total_return_pct": -21.14,
-        "max_drawdown_pct": -23.9,
-        "n_trades": 17,
-        "kill_switch_trips": 8
+        "total_return_pct": -16.81,
+        "max_drawdown_pct": -17.2,
+        "n_trades": 14,
+        "kill_switch_trips": 5
       },
       {
         "method": "QM-06-RP-only",
@@ -14156,10 +14156,10 @@
         "market": "BASKET",
         "start": "2021-11-08",
         "end": "2022-11-21",
-        "total_return_pct": 1.04,
-        "max_drawdown_pct": -19.87,
-        "n_trades": 34,
-        "kill_switch_trips": 6
+        "total_return_pct": 1.34,
+        "max_drawdown_pct": -18.45,
+        "n_trades": 24,
+        "kill_switch_trips": 5
       },
       {
         "method": "EW-1/3",
@@ -14168,10 +14168,10 @@
         "market": "BASKET",
         "start": "2021-11-08",
         "end": "2022-11-21",
-        "total_return_pct": -23.76,
-        "max_drawdown_pct": -36.16,
-        "n_trades": 89,
-        "kill_switch_trips": 26
+        "total_return_pct": -14.22,
+        "max_drawdown_pct": -18.94,
+        "n_trades": 36,
+        "kill_switch_trips": 12
       }
     ]
   },
